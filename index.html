@@ -2507,7 +2507,34 @@ window.IPC_CLOUD = {
         zone.addEventListener('dragleave', function () { zone.classList.remove('over'); });
         zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('over'); addFiles(key, label, e.dataTransfer && e.dataTransfer.files); });
       }
-      // Menambah file ke daftar tersimpan. Nama file yang sama = versi baru, menggantikan yang lama.
+      // Isi pokok sebuah file: nomor WO per terminal, atau terminal + tahun + bulan untuk NON_KHS
+      function fileKeys(key, rows, name) {
+        var o = {};
+        if (key === 'woFiles') { var m = {}; buildWoMap(rows, m, knownArea(name)); Object.keys(m).forEach(function (w) { Object.keys(m[w]).forEach(function (a) { o[w + '|' + a] = 1; }); }); return o; }
+        var h = findHeaderRow(rows), H = (rows[h] || []).map(function (c) { return String(c || '').trim().toUpperCase(); }), g = function (r, n) { var i = H.indexOf(n); return i === -1 ? '' : r[i]; };
+        rows.slice(h + 1).forEach(function (r) {
+          if (!r || r.every(function (c) { return String(c || '').trim() === ''; })) return;
+          var d = extractDateInfo(g(r, 'TANGGAL')); o[normalizeArea(g(r, 'AREA')) + '|' + (parseInt(g(r, 'TH'), 10) || d.th) + '|' + (normalizePeriode(g(r, 'PERIODE')) || d.bulan)] = 1;
+        });
+        return o;
+      }
+      // Nama file sama hanya menggantikan bila isi baru mencakup semua isi lama; jika tidak, keduanya disimpan
+      function putFile(key, name, sheet, rows) {
+        var same = state[key].filter(function (x) { return x.name === name; })[0], note = '';
+        if (same) {
+          var nw = fileKeys(key, rows, name), old = Object.keys(fileKeys(key, same.rows, name));
+          if (old.every(function (k) { return nw[k]; })) state[key] = state[key].filter(function (x) { return x !== same; });
+          else {
+            var n = 2, dot = name.lastIndexOf('.'), b = dot > 0 ? name.slice(0, dot) : name, e = dot > 0 ? name.slice(dot) : '';
+            var nm = function () { return b + ' [' + n + ']' + e; };
+            while (state[key].some(function (x) { return x.name === nm(); })) n++;
+            note = name + ' isinya berbeda dari file bernama sama, jadi keduanya disimpan.'; name = nm();
+          }
+        }
+        state[key].push({ name: name, sheet: sheet, rows: rows, at: Date.now() });
+        return note;
+      }
+      // Menambah file ke daftar tersimpan.
       function addFiles(key, label, files) {
         var list = Array.prototype.slice.call(files || []), ok = 0;
         (function next() {
@@ -2515,7 +2542,7 @@ window.IPC_CLOUD = {
           if (!f) { if (ok) { saveFiles(); processEtl(true); showToast(ok + ' file ' + label + ' ditambahkan' + (state.nkFiles.length ? ' dan diproses.' : '. Unggah NON_KHS untuk menampilkan laporan.'), 'success'); } return; }
           readExcel(f, function (err, rows, sheet) {
             if (err) showToast('Gagal membaca ' + f.name + ': ' + err.message, 'error');
-            else { state[key] = state[key].filter(function (x) { return x.name !== f.name; }).concat([{ name: f.name, sheet: sheet, rows: rows, at: Date.now() }]); ok++; }
+            else { var note = putFile(key, f.name, sheet, rows); ok++; if (note) showToast(note, 'warning'); }
             next();
           });
         })();
