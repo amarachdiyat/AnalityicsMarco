@@ -1814,7 +1814,7 @@ window.IPC_CLOUD = {
           var k = Object.keys(files());
           if (getTotalLumsumAll() > 0) k.push('lumsum');
           if (sumRange(state.rkapMonthly, 1, 12) > 0) k.push('rkap');
-          if (state.groups !== DEFAULT_GROUPS) k.push('groups');
+          if (JSON.stringify(state.groups) !== JSON.stringify(DEFAULT_GROUPS)) k.push('groups');
           if (Object.keys(state.edits).length) k.push('edits');
           if (state.just.rows.length || Object.keys(state.just.learn || {}).length) k.push('just');
           return k;
@@ -1903,12 +1903,26 @@ window.IPC_CLOUD = {
           role = r.data.role; meta.role = role; meta.uid = u.id; who();
           var lk = localKeys(), ck = Object.keys(L);
           if (meta.linked || !lk.length || role !== 'editor') { if (!meta.linked && role !== 'editor') localKeys().forEach(function (k) { setItem(k); }); meta.linked = true; ready = true; gate(''); pull(true); return; }
+          // Bandingkan isi: bila data di browser ini sudah sama dengan cloud, tidak perlu bertanya
+          var V = {}, when = '';
+          if (ck.length) {
+            gate('<h2>Membandingkan data...</h2>');
+            try {
+              var q = await sb.from('app_data').select('key,value,version,updated_at'); if (q.error) throw q.error;
+              for (var n = 0; n < q.data.length; n++) { V[q.data[n].key] = await unpack(q.data[n].value); L[q.data[n].key] = q.data[n].version; if (String(q.data[n].updated_at || '') > when) when = q.data[n].updated_at; }
+            } catch (x) { return loginForm('Data cloud gagal dibaca. Periksa koneksi, lalu coba lagi.'); }
+            if (lk.every(function (k) { return k in V && JSON.stringify(getItem(k)) === JSON.stringify(V[k]); })) {
+              meta.ver = {}; meta.at = {}; meta.dirty = {}; lk.forEach(function (k) { meta.ver[k] = L[k]; if (V[k] && V[k].at) meta.at[k] = V[k].at; });
+              meta.linked = true; ready = true; gate(''); saveMeta(); pull(true); return;
+            }
+          }
+          var names = function (l) { l = l.filter(function (k) { return /^(nk|wo)\//.test(k); }).map(function (k) { return k.slice(3); }); return l.length ? l.length + ' file (' + escapeHtml(l.slice(0, 4).join(', ') + (l.length > 4 ? ', ...' : '')) + ')' : 'tidak ada file'; };
           var up = function () { meta.ver = L; meta.at = {}; meta.dirty = {}; lk.forEach(function (k) { meta.dirty[k] = 1; }); ck.forEach(function (k) { if (lk.indexOf(k) === -1) meta.dirty[k] = 1; }); done(); schedule(10); };
           var down = function () { Object.keys(files()).forEach(function (k) { setItem(k); }); ['lumsum', 'rkap', 'groups', 'edits', 'just'].forEach(function (k) { setItem(k); }); meta.ver = {}; meta.at = {}; meta.dirty = {}; done(); pull(true); };
           var done = function () { meta.linked = true; ready = true; gate(''); saveMeta(); };
-          gate(ck.length ? '<h2>Pilih data yang dipakai</h2><p class="sub">Cloud dan browser ini sama-sama berisi data. Data yang tidak dipilih akan diganti.</p><div class="cbtn"><button type="button" class="btn pri" id="cDown">Pakai data cloud</button><button type="button" class="btn" id="cUp">Ganti cloud dengan data browser ini</button></div>'
+          gate(ck.length ? '<h2>Pilih data yang dipakai</h2><p class="sub">Isi cloud dan browser ini berbeda. Biasanya yang benar adalah data cloud.</p><p class="sub" style="margin-top:10px"><b>Cloud:</b> ' + names(ck) + (when ? ', terakhir diubah ' + new Date(when).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '') + '<br><b>Browser ini:</b> ' + names(lk) + '</p><div class="cbtn"><button type="button" class="btn pri" id="cDown">Pakai data cloud</button><button type="button" class="btn" id="cUp">Ganti cloud dengan data browser ini</button></div>'
             : '<h2>Unggah data browser ini?</h2><p class="sub">Cloud masih kosong. Di browser ini ada ' + Object.keys(files()).length + ' file, beserta Jasa, RKAP, koreksi, dan daftar justifikasi yang sudah Anda isi.</p><div class="cbtn"><button type="button" class="btn pri" id="cUp">Unggah ke cloud</button><button type="button" class="btn" id="cDown">Mulai kosong</button></div>');
-          on('cUp', 'click', up); on('cDown', 'click', function () { if (!ck.length && this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = 'Yakin? Data browser ini dikosongkan'; return; } down(); });
+          on('cUp', 'click', function () { if (ck.length && this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = 'Yakin? Data cloud ditimpa untuk semua pengguna'; return; } up(); }); on('cDown', 'click', function () { if (!ck.length && this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = 'Yakin? Data browser ini dikosongkan'; return; } down(); });
         }
         function who() { byId('cloudBox').classList.remove('hidden'); byId('cloudWho').textContent = (user.email || '') + (role === 'viewer' ? ' (hanya lihat)' : ''); }
         async function leave() {
