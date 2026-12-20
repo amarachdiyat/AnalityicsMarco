@@ -75,7 +75,16 @@ window.IPC_CLOUD = {
     /* Kepala halaman */
     .main { margin-left: var(--side); padding: 20px 24px 40px; min-width: 0; }
     .wrap { max-width: 1480px; margin: 0 auto; }
-    .top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-bottom: 16px; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
+    .tbar { display: inline-flex; align-items: stretch; height: 40px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 1px 2px rgba(20,48,77,.05); }
+    .tbar > * + * { border-left: 1px solid var(--line); }
+    .tsel { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; color: var(--ink-3); cursor: pointer; }
+    .tsel:first-child { border-radius: 10px 0 0 10px; } .tsel:hover { background: var(--blue-wash); }
+    .tsel select { border: 0; background: none; height: 38px; padding: 0 6px; font-weight: 600; font-size: 13.5px; color: var(--ink); cursor: pointer; max-width: 210px; }
+    .tsel select:focus-visible { outline: none; } .tsel:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+    .tsel.on { background: var(--blue-wash); color: var(--blue); } .tsel.on select { color: var(--blue); }
+    .ibtn { width: 42px; border: 0; background: none; color: var(--ink-2); border-radius: 0 10px 10px 0; display: grid; place-items: center; } .ibtn:hover { background: var(--blue-wash); color: var(--blue); }
+    .tools .btn.pri { height: 40px; border-radius: 10px; padding: 0 16px; }
     .top-t { flex: 1 1 320px; min-width: 0; }
     .top h1 { font-size: 23px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
     .top p { color: var(--ink-2); font-size: 13px; }
@@ -255,7 +264,7 @@ window.IPC_CLOUD = {
     }
     @media screen and (max-width: 900px) {
       .side { transform: translateX(-100%); transition: transform .2s; visibility: hidden; } .side.open { transform: none; visibility: visible; }
-      .main { margin-left: 0; padding: 14px 14px 32px; } .btn.menu { display: inline-flex; } .seg button { padding: 0 8px; font-size: 12.5px; }
+      .main { margin-left: 0; padding: 14px 14px 32px; } .btn.menu { display: inline-flex; } .tools { width: 100%; } .tools { flex-wrap: wrap; } .tbar { order: 3; flex: 1 1 100%; min-width: 0; } .tools .btn.pri { margin-left: auto; } .tsel { flex: 1; min-width: 0; } .tsel select { max-width: none; width: 100%; font-size: 13px; text-overflow: ellipsis; } .tsel { padding-left: 10px; gap: 6px; } .seg button { padding: 0 8px; font-size: 12.5px; }
       .kpis, .kpis.four, .kpis.three, .steps, .ctx, .hc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis .kpi { grid-column: auto !important; }
       .kpis:not(.four) .kpi:first-child { grid-column: span 2 !important; }
       .jl { grid-template-columns: minmax(0, 1fr); } .mini-g { grid-template-columns: minmax(0, 1fr); gap: 12px; } .strip { flex-basis: 100%; } .strip .split { order: 3; flex-basis: 100%; border-left: 0 !important; padding-left: 0 !important; }
@@ -313,11 +322,11 @@ window.IPC_CLOUD = {
       </div>
       <div class="tools">
         <button id="btnOpenSidebar" type="button" class="btn menu" aria-label="Buka menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
-        <label class="field-in rpt">Sampai dengan <select id="sdSelect"></select></label>
-        <div class="seg rpt" id="unitSeg" role="group" aria-label="Satuan tabel">
-          <button type="button" data-unit="jt" class="on">Rp juta</button><button type="button" data-unit="rp">Rupiah penuh</button>
+        <div class="tbar rpt">
+          <label class="tsel rk-only" title="Area"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><select id="rkArea" aria-label="Area"></select></label>
+          <label class="tsel" title="Periode"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><select id="sdSelect" aria-label="Periode"></select></label>
+          <button id="btnPrint" type="button" class="ibtn" title="Cetak / simpan PDF" aria-label="Cetak atau simpan PDF"><svg class="ic" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg></button>
         </div>
-        <button id="btnPrint" type="button" class="btn rpt"><svg class="ic" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg>Cetak / PDF</button>
         <button id="btnExportExcel" type="button" class="btn pri"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M4 19h16"/></svg>Unduh Excel</button>
       </div>
     </header>
@@ -330,7 +339,6 @@ window.IPC_CLOUD = {
 
     <!-- ===== RINGKASAN ===== -->
     <section id="tab-ringkasan" class="tab-panel">
-      <div class="bar-row no-print" style="margin-bottom:12px"><label class="field-in area-pick"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Area <select id="rkArea" aria-label="Pilih area"></select></label><button type="button" id="rkAreaAll" class="btn sm hidden">Kembali ke semua terminal</button></div>
       <div id="rkKpis" class="kpis"></div>
       <div class="grid">
         <div class="card c8 fill">
@@ -604,7 +612,7 @@ window.IPC_CLOUD = {
         cabang: 'ALL',
         isDemo: false,
         groups: null,
-        rkArea: 'ALL', rkHeatAll: false,
+        rkArea: 'ALL', pmode: 'c', unit: 'jt', rkHeatAll: false,
         just: { rows: [], cats: {}, next: 0 }, jf: { k: 'ALL', a: 'ALL', q: '', p: 1 }, jo: { k: 'ALL', a: 'ALL', b: 0, p: 1, min: 10000000, sel: {} },
         rekapArea: 'ALL',
         unitMode: 'tw', unitGroup: 'ALL', unitAll: false,
@@ -1274,7 +1282,14 @@ window.IPC_CLOUD = {
         state.dataset.forEach(function (r) { if (Number(r.th) > y) y = Number(r.th); });
         return y || parseInt(byId('defTh').value, 10) || 2026;
       }
-      function periodText(sd) { return (sd > 1 ? 'Januari–' : '') + MONTHS[sd] + ' ' + dataYear(); }
+      // Periode laporan: kumulatif (Januari s.d. bulan e) atau satu bulan saja
+      function PF(e) { return state.pmode === 'm' ? e : 1; }
+      function pSum(a, e) { return sumRange(a, PF(e), e); }
+      function pLen(e) { return e - PF(e) + 1; }
+      function inP(m, e) { return m >= PF(e) && m <= e; }
+      function pLab(e, short) { var n = short ? MONTHS[e].slice(0, 3) : MONTHS[e]; return state.pmode === 'm' ? n : 'S.d. ' + n; }
+      function pLabL(e) { return state.pmode === 'm' ? 'bulan ' + MONTHS[e] : 's.d. ' + MONTHS[e]; }
+      function periodText(sd) { return state.pmode === 'm' ? MONTHS[sd] + ' ' + dataYear() : (sd > 1 ? 'Januari–' : '') + MONTHS[sd] + ' ' + dataYear(); }
       function rkapStatus(real, rkap) {
         if (!state.dataset.length) return ['Belum lengkap', ''];
         if (real === 0) return ['Belum Ada', ''];
@@ -1320,12 +1335,12 @@ window.IPC_CLOUD = {
           alat[id].a[m] += v;
         });
         // Peringkat dari biaya s.d. tertinggi; baris tanpa kode alat selalu di urutan terakhir
-        o.units = Object.keys(alat).map(function (k) { var u = alat[k]; u.v = sumRange(u.a, 1, o.sd); return u; })
+        o.units = Object.keys(alat).map(function (k) { var u = alat[k]; u.v = pSum(u.a, o.sd); return u; })
           .sort(function (a, b) { return (a.k ? 0 : 1) - (b.k ? 0 : 1) || b.v - a.v || a.k.localeCompare(b.k); });
         o.alat = o.units.filter(function (u) { return u.k && u.v > 0; });
         o.s = {};
-        ['jasa', 'mat', 'rutin', 'non', 'belum', 'tot', 'utama', 'angkat', 'bantu'].forEach(function (k) { o.s[k] = sumRange(o[k], 1, o.sd); });
-        o.rkap = sumRange(state.rkapMonthly, 1, o.sd);
+        ['jasa', 'mat', 'rutin', 'non', 'belum', 'tot', 'utama', 'angkat', 'bantu'].forEach(function (k) { o.s[k] = pSum(o[k], o.sd); });
+        o.rkap = pSum(state.rkapMonthly, o.sd);
         o.rkapYr = sumRange(state.rkapMonthly, 1, 12);
         return o;
       }
@@ -1341,17 +1356,17 @@ window.IPC_CLOUD = {
       // Kalimat ringkas yang dipakai di halaman Ringkasan dan sheet RINGKASAN. Tiap butir = [teks tebal, lanjutan]
       function buildNotes(R) {
         var n = [], st = rkapStatus(R.s.tot, R.rkap), dev = R.rkap - R.s.tot;
-        if (R.rkap > 0) n.push(['Serapan RKAP ' + pctCell(R.s.tot, R.rkap) + ' (' + st[0] + ').', 'Realisasi ' + fmtShort(R.s.tot) + (dev >= 0 ? ', masih ' : ', melebihi RKAP ') + fmtShort(Math.abs(dev)) + (dev >= 0 ? ' di bawah RKAP s.d. ' : ' s.d. ') + MONTHS[R.sd] + '.']);
-        var per = R.terminals.map(function (t) { return { t: t, v: sumRange(R.mx.data[t].jasa, 1, R.sd) + sumRange(R.mx.data[t].mat, 1, R.sd) }; }).sort(function (a, b) { return b.v - a.v; });
+        if (R.rkap > 0) n.push(['Serapan RKAP ' + pctCell(R.s.tot, R.rkap) + ' (' + st[0] + ').', 'Realisasi ' + fmtShort(R.s.tot) + (dev >= 0 ? ', masih ' : ', melebihi RKAP ') + fmtShort(Math.abs(dev)) + (dev >= 0 ? ' di bawah RKAP ' : ' ') + pLabL(R.sd) + '.']);
+        var per = R.terminals.map(function (t) { return { t: t, v: pSum(R.mx.data[t].jasa, R.sd) + pSum(R.mx.data[t].mat, R.sd) }; }).sort(function (a, b) { return b.v - a.v; });
         if (per[0] && per[0].v > 0) n.push([per[0].t + ' menyerap ' + pctCell(per[0].v, R.s.tot) + ' biaya.', 'Nilainya ' + fmtShort(per[0].v) + (per[1] && per[1].v > 0 ? ', diikuti ' + per[1].t + ' ' + fmtShort(per[1].v) : '') + '.']);
-        var top = 1; for (var m = 2; m <= R.sd; m++) if (R.tot[m] > R.tot[top]) top = m;
-        var over = ALL_M.filter(function (x) { return x <= R.sd && state.rkapMonthly[x] > 0 && R.tot[x] > state.rkapMonthly[x]; });
+        var top = PF(R.sd); for (var m = top + 1; m <= R.sd; m++) if (R.tot[m] > R.tot[top]) top = m;
+        var over = ALL_M.filter(function (x) { return inP(x, R.sd) && state.rkapMonthly[x] > 0 && R.tot[x] > state.rkapMonthly[x]; });
         if (R.tot[top] > 0) n.push(['Biaya tertinggi pada ' + MONTHS[top] + ', ' + fmtShort(R.tot[top]) + '.', over.length ? over.length + ' bulan melampaui RKAP: ' + over.map(function (x) { return MONTHS[x]; }).join(', ') + '.' : R.rkap > 0 ? 'Tidak ada bulan yang melampaui RKAP.' : 'RKAP belum diisi di Pengaturan.']);
         if (R.s.rutin + R.s.non > 0) n.push(['Non Rutin ' + pctCell(R.s.non, R.s.rutin + R.s.non) + ' dari Spare Part yang sudah memiliki WO.', 'Nilainya ' + fmtShort(R.s.non) + ', Rutin (PM) ' + fmtShort(R.s.rutin) + '.']);
-        var hasMat = R.terminals.filter(function (t) { return sumRange(R.mx.data[t].mat, 1, R.sd) > 0; }), hasWo = hasMat.filter(function (t) { return sumRange(R.mx.data[t].rutin, 1, R.sd) + sumRange(R.mx.data[t].nonRutin, 1, R.sd) > 0; });
+        var hasMat = R.terminals.filter(function (t) { return pSum(R.mx.data[t].mat, R.sd) > 0; }), hasWo = hasMat.filter(function (t) { return pSum(R.mx.data[t].rutin, R.sd) + pSum(R.mx.data[t].nonRutin, R.sd) > 0; });
         if (Math.round(R.s.belum) > 0) n.push([fmtShort(R.s.belum) + ' Spare Part belum memiliki Work Tipe.', '' + (hasWo.length && hasWo.length < hasMat.length ? 'Rasio Rutin baru mewakili ' + hasWo.join(', ') + '.' : 'Rasio Rutin masih bisa berubah setelah baris ini dilengkapi.')]);
         if (R.terminals.length && state.just.rows.length) { var jj = justCalc(R); if (jj.out > 0) n.push(['Pekerjaan di luar RKAP ' + fmtShort(jj.out) + ', termasuk keselamatan ' + fmtShort(jSet('Safety').out ? jj.cat.Safety.v : 0) + '.', R.rkap > 0 ? 'Tanpa pekerjaan itu, serapan menjadi ' + pctCell(jj.net, R.rkap) + '.' : 'Rinciannya ada di Realisasi vs RKAP.']); }
-        var gaps = coverage().filter(function (c) { return c.n > 0; }).map(function (c) { var known = BASE_TERMINALS.indexOf(c.t) !== -1, first = ALL_M.filter(function (m) { return c.m[m]; })[0]; return [c.t, ALL_M.filter(function (m) { return m <= R.sd && !c.m[m] && (known || m > first); })]; }).filter(function (g) { return g[1].length; });
+        var gaps = coverage().filter(function (c) { return c.n > 0; }).map(function (c) { var known = BASE_TERMINALS.indexOf(c.t) !== -1, first = ALL_M.filter(function (m) { return c.m[m]; })[0]; return [c.t, ALL_M.filter(function (m) { return inP(m, R.sd) && !c.m[m] && (known || m > first); })]; }).filter(function (g) { return g[1].length; });
         if (gaps.length) n.push(['Data Spare Part belum lengkap.', gaps.map(function (g) { return g[0] + ' belum ada ' + g[1].map(function (m) { return MONTHS[m]; }).join(', '); }).join('; ') + '.']);
         return n;
       }
@@ -1419,9 +1434,10 @@ window.IPC_CLOUD = {
       function monthlyChart(key, id, R, withRkap, ticks) {
         var op = chartOpts(true); if (ticks) op.scales.y.ticks.maxTicksLimit = ticks;
         var cut = function (a) { return ALL_M.map(function (m) { return m <= R.sd ? a[m] : null; }); };
+        var dim = function (c, soft) { return ALL_M.map(function (m) { return inP(m, R.sd) ? c : soft; }); };
         var ds = [
-          { type: 'bar', label: 'Jasa (Lumsum)', data: cut(R.jasa), backgroundColor: COLOR.jasa, hoverBackgroundColor: '#4596c6', stack: 'real', maxBarThickness: 30, order: 2 },
-          { type: 'bar', label: 'Spare Part', data: cut(R.mat), backgroundColor: COLOR.part, hoverBackgroundColor: '#184d8a', stack: 'real', maxBarThickness: 30, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', borderWidth: { bottom: 0, top: 0 }, order: 2 }
+          { type: 'bar', label: 'Jasa (Lumsum)', data: cut(R.jasa), backgroundColor: dim(COLOR.jasa, '#cfe5f2'), hoverBackgroundColor: '#4596c6', stack: 'real', maxBarThickness: 30, order: 2 },
+          { type: 'bar', label: 'Spare Part', data: cut(R.mat), backgroundColor: dim(COLOR.part, '#b3c9e3'), hoverBackgroundColor: '#184d8a', stack: 'real', maxBarThickness: 30, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', borderWidth: { bottom: 0, top: 0 }, order: 2 }
         ];
         if (withRkap) ds.push({ type: 'line', label: 'RKAP', data: state.rkapMonthly.slice(1), borderColor: 'transparent', backgroundColor: COLOR.rkap, pointRadius: 0, pointHitRadius: 12, pointHoverRadius: 5, pointHoverBackgroundColor: COLOR.rkap, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2, stack: 'rkap', order: 1 });
         if (withRkap && sumRange(state.rkapMonthly, 1, 12) > 0) op.layout = { padding: { right: 66 } };
@@ -1448,11 +1464,11 @@ window.IPC_CLOUD = {
       // ---------- Ringkasan ----------
       // Catatan untuk satu area
       function buildAreaNotes(R, A, ar) {
-        var n = [], per = A.terminals.map(function (t) { return { t: t, v: sumRange(A.mx.data[t].jasa, 1, A.sd) + sumRange(A.mx.data[t].mat, 1, A.sd) }; }).sort(function (a, b) { return b.v - a.v; });
+        var n = [], per = A.terminals.map(function (t) { return { t: t, v: pSum(A.mx.data[t].jasa, A.sd) + pSum(A.mx.data[t].mat, A.sd) }; }).sort(function (a, b) { return b.v - a.v; });
         var rk = per.map(function (x) { return x.t; }).indexOf(ar) + 1;
         if (R.s.tot > 0) n.push([ar + ' menyerap ' + pctCell(R.s.tot, A.s.tot) + ' biaya seluruh terminal.', 'Peringkat ' + rk + ' dari ' + per.length + ' terminal, nilainya ' + fmtShort(R.s.tot) + '.']);
-        var top = 1; for (var m = 2; m <= R.sd; m++) if (R.tot[m] > R.tot[top]) top = m;
-        if (R.tot[top] > 0) n.push(['Biaya tertinggi pada ' + MONTHS[top] + ', ' + fmtShort(R.tot[top]) + '.', 'Rata-rata ' + fmtShort(R.s.tot / R.sd) + ' per bulan.']);
+        var top = PF(R.sd); for (var m = top + 1; m <= R.sd; m++) if (R.tot[m] > R.tot[top]) top = m;
+        if (R.tot[top] > 0) n.push(['Biaya tertinggi pada ' + MONTHS[top] + ', ' + fmtShort(R.tot[top]) + '.', 'Rata-rata ' + fmtShort(R.s.tot / pLen(R.sd)) + ' per bulan.']);
         if (R.alat[0]) { var t3 = R.alat.slice(0, 3).reduce(function (a, x) { return a + x.v; }, 0); n.push(['Alat terbesar ' + R.alat[0].k + ', ' + fmtShort(R.alat[0].v) + '.', '3 alat teratas menyerap ' + pctCell(t3, R.s.mat) + ' Spare Part area ini.']); }
         var g = [['Alat Utama', R.s.utama], ['Alat Angkat', R.s.angkat], ['Alat Bantu', R.s.bantu]].sort(function (a, b) { return b[1] - a[1]; });
         if (g[0][1] > 0) n.push([g[0][0] + ' paling besar, ' + pctCell(g[0][1], R.s.mat) + ' dari Spare Part.', 'Nilainya ' + fmtShort(g[0][1]) + ', disusul ' + g[1][0] + ' ' + fmtShort(g[1][1]) + '.']);
@@ -1460,7 +1476,7 @@ window.IPC_CLOUD = {
         else if (R.s.mat > 0) n.push(['WO Tracking ' + ar + ' belum diunggah.', 'Rasio Rutin dan Work Tipe belum bisa dihitung untuk area ini.']);
         if (Math.round(R.s.belum) > 0 && R.s.rutin + R.s.non > 0) n.push([fmtShort(R.s.belum) + ' Spare Part belum memiliki Work Tipe.', 'Lengkapi di menu Perlu Review.']);
         var c = coverage().filter(function (x) { return x.t === ar; })[0];
-        if (c && c.n) { var first = ALL_M.filter(function (m) { return c.m[m]; })[0], miss = ALL_M.filter(function (m) { return m <= R.sd && !c.m[m] && (BASE_TERMINALS.indexOf(ar) !== -1 || m > first); }); if (miss.length) n.push(['Data Spare Part belum lengkap.', 'Belum ada ' + miss.map(function (m) { return MONTHS[m]; }).join(', ') + '.']); }
+        if (c && c.n) { var first = ALL_M.filter(function (m) { return c.m[m]; })[0], miss = ALL_M.filter(function (m) { return inP(m, R.sd) && !c.m[m] && (BASE_TERMINALS.indexOf(ar) !== -1 || m > first); }); if (miss.length) n.push(['Data Spare Part belum lengkap.', 'Belum ada ' + miss.map(function (m) { return MONTHS[m]; }).join(', ') + '.']); }
         return n;
       }
       var HEAT_TOP = 15;
@@ -1479,14 +1495,14 @@ window.IPC_CLOUD = {
         if (state.rkArea !== 'ALL' && A.terminals.indexOf(state.rkArea) === -1) state.rkArea = 'ALL';
         var ar = state.rkArea, one = ar !== 'ALL', R = one ? buildReport(ar) : A, st = rkapStatus(R.s.tot, R.rkap), p = pctN(R.s.tot, R.rkap), dev = R.rkap - R.s.tot;
         byId('rkArea').innerHTML = ['ALL'].concat(A.terminals).map(function (t) { return '<option value="' + escapeHtml(t) + '">' + (t === 'ALL' ? 'Semua Terminal' : escapeHtml(t)) + '</option>'; }).join('');
-        byId('rkArea').value = ar; byId('rkAreaAll').classList.toggle('hidden', !one);
+        byId('rkArea').value = ar; byId('rkArea').parentNode.classList.toggle('on', one);
         if (one) byId('pageSub').textContent = byId('pageSub').textContent.replace(/, \d+ terminal\.$/, ', ' + ar + '.');
-        var per = A.terminals.map(function (t) { var j = sumRange(A.mx.data[t].jasa, 1, A.sd), m = sumRange(A.mx.data[t].mat, 1, A.sd); return { t: t, j: j, m: m, v: j + m }; }).sort(function (a, b) { return b.v - a.v; });
+        var per = A.terminals.map(function (t) { var j = pSum(A.mx.data[t].jasa, A.sd), m = pSum(A.mx.data[t].mat, A.sd); return { t: t, j: j, m: m, v: j + m }; }).sort(function (a, b) { return b.v - a.v; });
         var second = !one
           ? kpi('Serapan RKAP', '', '<div class="v">' + pctCell(R.s.tot, R.rkap) + ' ' + pill(st).replace('class="pill', 'style="vertical-align:5px;letter-spacing:0" class="pill') + '</div>', R.rkap > 0 ? (dev >= 0 ? 'Sisa ' : 'Lebih ') + fmtShort(Math.abs(dev)) + ' dari ' + fmtShort(R.rkap) : 'RKAP belum diisi di Pengaturan', meter(p, st[1] === 'good' ? '' : st[1]))
           : kpi('Porsi dari seluruh terminal', '', '<div class="v">' + pctCell(R.s.tot, A.s.tot) + '</div>', 'Peringkat ' + (per.map(function (x) { return x.t; }).indexOf(ar) + 1) + ' dari ' + per.length + ' terminal', meter(pctN(R.s.tot, A.s.tot)));
         byId('rkKpis').innerHTML =
-          kpi('Total realisasi', '', bigVal(R.s.tot), 'Rata-rata ' + fmtShort(R.s.tot / R.sd) + ' per bulan', spark(R.tot, R.sd, '#7c93aa')) + second +
+          kpi('Total realisasi', '', bigVal(R.s.tot), state.pmode === 'm' ? (R.sd > 1 && R.tot[R.sd - 1] > 0 ? (R.tot[R.sd] >= R.tot[R.sd - 1] ? 'Naik ' : 'Turun ') + pctCell(Math.abs(R.tot[R.sd] - R.tot[R.sd - 1]), R.tot[R.sd - 1]) + ' dari ' + MONTHS[R.sd - 1] : 'Bulan ' + MONTHS[R.sd]) : 'Rata-rata ' + fmtShort(R.s.tot / pLen(R.sd)) + ' per bulan', spark(R.tot, R.sd, '#7c93aa')) + second +
           kpi('Jasa (Lumsum)', COLOR.jasa, bigVal(R.s.jasa), pctCell(R.s.jasa, R.s.tot) + ' dari total', spark(R.jasa, R.sd, COLOR.jasa)) +
           kpi('Spare Part', COLOR.part, bigVal(R.s.mat), pctCell(R.s.mat, R.s.tot) + ' dari total', spark(R.mat, R.sd, COLOR.part)) +
           kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', R.s.rutin + R.s.non > 0 ? 'Non Rutin ' + fmtShort(R.s.non) : 'Belum ada WO Tracking', meter(pctN(R.s.rutin, R.s.rutin + R.s.non), 'good'));
@@ -1503,7 +1519,7 @@ window.IPC_CLOUD = {
             '<div class="legend" style="margin-top:4px"><span><i class="dot" style="background:' + COLOR.jasa + '"></i>Jasa</span><span><i class="dot" style="background:' + COLOR.part + '"></i>Spare Part</span></div>';
         } else { // per Work Tipe untuk area terpilih
           byId('rkTermTitle').textContent = 'Spare Part per Work Tipe'; byId('rkTermSub').textContent = ar;
-          var wt = {}; state.dataset.forEach(function (r) { var m = monthNameToNum(r.periode); if (r.area !== ar || m < 1 || m > R.sd) return; var k = r.workTipe && r.workTipe !== '-' ? r.workTipe : '-'; wt[k] = (wt[k] || 0) + (Number(r.biaya) || 0); });
+          var wt = {}; state.dataset.forEach(function (r) { var m = monthNameToNum(r.periode); if (r.area !== ar || !inP(m, R.sd)) return; var k = r.workTipe && r.workTipe !== '-' ? r.workTipe : '-'; wt[k] = (wt[k] || 0) + (Number(r.biaya) || 0); });
           var nm = {}; WORK_TYPES.forEach(function (w) { nm[w[0]] = w[0] + ' – ' + w[1]; }); nm['-'] = 'Belum ada Work Tipe';
           var wl = Object.keys(wt).map(function (k) { return { k: k, v: wt[k] }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return (a.k === '-') - (b.k === '-') || b.v - a.v; }), wm = Math.max.apply(null, wl.map(function (x) { return x.v; }).concat(1));
           byId('rkTerminal').innerHTML = !wl.length ? '<div class="empty">Belum ada data Spare Part pada periode ini.</div>' : wl.map(function (x) { return barRow(nm[x.k] || x.k, x.v, pctCell(x.v, R.s.mat), [[x.v / wm * 100, x.k === 'PM' ? COLOR.rutin : x.k === '-' ? COLOR.belum : COLOR.non]]); }).join('') +
@@ -1513,11 +1529,11 @@ window.IPC_CLOUD = {
         var ta = R.alat.slice(0, 8), am = ta[0] && ta[0].v || 1;
         byId('rkAlat').innerHTML = ta.length ? ta.map(function (a) { return barRow(one ? a.k : a.k + ', ' + a.area, a.v, pctCell(a.v, R.s.mat), [[a.v / am * 100, COLOR.part]]); }).join('') : '<div class="empty">Belum ada data Spare Part pada periode ini.</div>';
 
-        var head = function (c1) { return '<thead><tr><th>' + c1 + '</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">S.d. ' + MONTHS[R.sd].slice(0, 3) + '</th></tr></thead>'; };
+        var head = function (c1) { return '<thead><tr><th>' + c1 + '</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">' + pLab(R.sd).slice(0, 3) + '</th></tr></thead>'; };
         if (!one) {
           byId('rkHeatTitle').textContent = 'Sebaran biaya per terminal dan bulan'; byId('rkHeatSub').textContent = 'Jasa + Spare Part, Rp juta. Warna lebih gelap = biaya lebih besar.';
           var rows = R.terminals.map(function (t) { return [t, ALL_M.reduce(function (a, m) { a[m] = R.mx.data[t].jasa[m] + R.mx.data[t].mat[m]; return a; }, new Array(13).fill(0))]; }), cell = heatCells(rows, R.sd);
-          byId('rkHeat').innerHTML = head('Terminal') + '<tbody>' + rows.map(function (r) { return '<tr><td>' + escapeHtml(r[0]) + '</td>' + ALL_M.map(function (m) { return cell(r[1][m], m, 0); }).join('') + '<td class="num sd">' + deciFmt(sumRange(r[1], 1, R.sd) / 1e6, 0) + '</td></tr>'; }).join('') + '</tbody>';
+          byId('rkHeat').innerHTML = head('Terminal') + '<tbody>' + rows.map(function (r) { return '<tr><td>' + escapeHtml(r[0]) + '</td>' + ALL_M.map(function (m) { return cell(r[1][m], m, 0); }).join('') + '<td class="num sd">' + deciFmt(pSum(r[1], R.sd) / 1e6, 0) + '</td></tr>'; }).join('') + '</tbody>';
           byId('rkHeatMore').innerHTML = '';
         } else { // per unit alat, diurutkan dari biaya terbesar
           var us = R.units.filter(function (u) { return u.k && u.v > 0; }), show = state.rkHeatAll ? us : us.slice(0, HEAT_TOP), uc = heatCells(show.map(function (u) { return [u.k, u.a]; }), R.sd);
@@ -1533,10 +1549,10 @@ window.IPC_CLOUD = {
       function renderAnalisa() {
         var R = buildReport('ALL'), st = rkapStatus(R.s.tot, R.rkap), dev = R.rkap - R.s.tot;
         byId('anKpis').innerHTML =
-          kpi('RKAP s.d. ' + MONTHS[R.sd], '', bigVal(R.rkap), 'Setahun ' + fmtShort(R.rkapYr)) +
-          kpi('Realisasi s.d. ' + MONTHS[R.sd], COLOR.part, bigVal(R.s.tot), pctCell(R.s.tot, R.rkapYr) + ' dari RKAP setahun') +
+          kpi('RKAP ' + pLabL(R.sd), '', bigVal(R.rkap), 'Setahun ' + fmtShort(R.rkapYr)) +
+          kpi('Realisasi ' + pLabL(R.sd), COLOR.part, bigVal(R.s.tot), pctCell(R.s.tot, R.rkapYr) + ' dari RKAP setahun') +
           kpi(R.rkap <= 0 || dev >= 0 ? 'Sisa anggaran periode' : 'Kelebihan dari RKAP', '', R.rkap > 0 ? bigVal(Math.abs(dev)) : '<div class="v">-</div>', R.rkap <= 0 ? 'RKAP belum diisi di Pengaturan' : dev >= 0 ? 'Realisasi di bawah RKAP' : 'Realisasi di atas RKAP') +
-          kpi('Serapan', '', '<div class="v">' + pctCell(R.s.tot, R.rkap) + ' ' + pill(st) + '</div>', 'Terhadap RKAP s.d. ' + MONTHS[R.sd], meter(pctN(R.s.tot, R.rkap), st[1] === 'good' ? '' : st[1]));
+          kpi('Serapan', '', '<div class="v">' + pctCell(R.s.tot, R.rkap) + ' ' + pill(st) + '</div>', 'Terhadap RKAP ' + pLabL(R.sd), meter(pctN(R.s.tot, R.rkap), st[1] === 'good' ? '' : st[1]));
         var cr = 0, cb = 0, cumR = [], cumB = [];
         var body = ALL_M.map(function (m) {
           var real = R.tot[m], rk = state.rkapMonthly[m] || 0, inP = m <= R.sd, s = inP ? rkapStatus(real, rk) : ['Di luar periode', ''];
@@ -1547,7 +1563,7 @@ window.IPC_CLOUD = {
             : '<td class="num off">–</td><td class="num off">–</td><td class="num off">–</td><td class="num tw">' + fmtT(cb) + '</td><td class="num tw off">–</td><td class="num tw off">–</td>') + '<td>' + pill(s) + '</td></tr>';
         }).join('');
         byId('rkapTable').innerHTML = '<thead><tr><th style="padding-left:18px">Bulan</th><th class="num">RKAP</th><th class="num">Realisasi</th><th class="num">Deviasi</th><th class="num">Serapan</th><th class="num tw">RKAP kumulatif</th><th class="num tw">Realisasi kumulatif</th><th class="num tw">Serapan kumulatif</th><th>Status</th></tr></thead><tbody>' + body +
-          '<tr class="grand"><td style="padding-left:18px">S.d. ' + MONTHS[R.sd] + '</td><td class="num">' + fmtT(R.rkap) + '</td><td class="num">' + fmtT(R.s.tot) + '</td><td class="num">' + fmtT(dev) + '</td><td class="num">' + pctCell(R.s.tot, R.rkap) + '</td><td colspan="3"></td><td>' + pill(st) + '</td></tr></tbody>';
+          '<tr class="grand"><td style="padding-left:18px">' + pLab(R.sd) + '</td><td class="num">' + fmtT(R.rkap) + '</td><td class="num">' + fmtT(R.s.tot) + '</td><td class="num">' + fmtT(dev) + '</td><td class="num">' + pctCell(R.s.tot, R.rkap) + '</td><td colspan="3"></td><td>' + pill(st) + '</td></tr></tbody>';
         var op = chartOpts(false);
         drawChart('cum', 'chCum', { type: 'line', data: { labels: MONTHS.slice(1).map(function (x) { return x.slice(0, 3); }), datasets: [
           { label: 'Realisasi kumulatif', data: cumR, borderColor: COLOR.part, backgroundColor: 'rgba(31,95,168,.1)', fill: true, borderWidth: 2, pointRadius: 4, pointBackgroundColor: COLOR.part, pointBorderColor: '#fff', pointBorderWidth: 2 },
@@ -1559,7 +1575,7 @@ window.IPC_CLOUD = {
         var mode = state.rekapMode, ms = mode === 'tw' ? [] : mode === 'compact' ? [9, 10, 11, 12] : ALL_M;
         var c = ms.map(function (m) { return { h: mode === 'full' ? MONTHS[m].slice(0, 3) : MONTHS[m], no: m, cls: m > sd ? 'off' : '', f: function (a) { return a[m]; } }; });
         ['I', 'II', 'III', 'IV'].forEach(function (n, i) { c.push({ h: 'TW ' + n, no: '', cls: 'tw', f: function (a) { return sumRange(a, i * 3 + 1, i * 3 + 3); } }); });
-        c.push({ h: 'S.d. ' + MONTHS[sd].slice(0, 3), no: '', cls: 'sd', f: function (a) { return sumRange(a, 1, sd); } });
+        c.push({ h: pLab(sd, 1), no: '', cls: 'sd', f: function (a) { return pSum(a, sd); } });
         c.push({ h: 'Setahun', no: '', cls: '', f: function (a) { return sumRange(a, 1, 12); } });
         return c;
       }
@@ -1570,7 +1586,7 @@ window.IPC_CLOUD = {
       function rekapGroup(name, rows, cols, sd) { // rows: [label, arr, cls, denom]
         return rows.map(function (r, i) {
           return '<tr class="' + r[2] + '">' + (i === 0 ? '<td class="tn st1" rowspan="' + rows.length + '">' + escapeHtml(name) + '</td>' : '') + '<td class="st2">' + r[0] + '</td>' +
-            cols.map(function (c) { return '<td class="num ' + c.cls + '">' + fmtT(c.f(r[1])) + '</td>'; }).join('') + '<td class="num">' + pctCell(sumRange(r[1], 1, sd), r[3]) + '</td></tr>';
+            cols.map(function (c) { return '<td class="num ' + c.cls + '">' + fmtT(c.f(r[1])) + '</td>'; }).join('') + '<td class="num">' + pctCell(pSum(r[1], sd), r[3]) + '</td></tr>';
         }).join('');
       }
       function addArr(a, b) { return a.map(function (v, i) { return v + b[i]; }); }
@@ -1590,12 +1606,12 @@ window.IPC_CLOUD = {
         byId('rekapArea').value = ar;
         var bp = shortParts(X.s.tot), pr = pctN(X.s.rutin, X.s.rutin + X.s.non);
         byId('rekapMiniSum').innerHTML =
-          '<div title="Rp ' + fmtRp(X.s.tot) + '">Total s.d. ' + MONTHS[R.sd] + '<b class="big"><small>Rp</small> ' + bp[0] + ' <small>' + bp[1] + '</small></b></div>' +
+          '<div title="Rp ' + fmtRp(X.s.tot) + '">Total ' + pLabL(R.sd) + '<b class="big"><small>Rp</small> ' + bp[0] + ' <small>' + bp[1] + '</small></b></div>' +
           '<div class="split"><div class="t"><span title="Rp ' + fmtRp(X.s.jasa) + '"><i class="dot" style="background:' + COLOR.jasa + '"></i>Jasa <b>' + pctCell(X.s.jasa, X.s.tot) + '</b></span><span title="Rp ' + fmtRp(X.s.mat) + '"><i class="dot" style="background:' + COLOR.part + '"></i>Spare Part <b>' + pctCell(X.s.mat, X.s.tot) + '</b></span></div>' +
           '<div class="b"><i style="width:' + pctN(X.s.jasa, X.s.tot).toFixed(2) + '%;background:' + COLOR.jasa + '"></i><i style="width:' + pctN(X.s.mat, X.s.tot).toFixed(2) + '%;background:' + COLOR.part + '"></i></div></div>' +
           '<div class="rr" title="Rutin (PM) dibanding Spare Part yang sudah memiliki Work Tipe"><span class="ringlet" style="background:conic-gradient(' + COLOR.rutin + ' ' + pr.toFixed(1) + '%, ' + (X.s.rutin + X.s.non > 0 ? COLOR.non : '#dfeaf4') + ' 0)"></span><span>Rasio Rutin<b class="big">' + pctCell(X.s.rutin, X.s.rutin + X.s.non) + '</b></span></div>';
         monthlyChart('rekap', 'chRekap', X, false, 4);
-        var per = R.terminals.map(function (t) { var d = R.mx.data[t], j = sumRange(d.jasa, 1, R.sd), m = sumRange(d.mat, 1, R.sd); return { t: t, j: j, m: m, v: j + m }; }).sort(function (a, b) { return b.v - a.v; });
+        var per = R.terminals.map(function (t) { var d = R.mx.data[t], j = pSum(d.jasa, R.sd), m = pSum(d.mat, R.sd); return { t: t, j: j, m: m, v: j + m }; }).sort(function (a, b) { return b.v - a.v; });
         var mx = per[0] && per[0].v || 1;
         byId('rekapMiniBars').innerHTML = per.map(function (p) {
           return '<button type="button" data-rarea="' + escapeHtml(p.t) + '" class="' + (p.t === ar ? 'on' : '') + '" aria-pressed="' + (p.t === ar) + '" title="' + escapeHtml(p.t) + ': Rp ' + fmtRp(p.v) + '"><span class="nm">' + escapeHtml(p.t) + '</span><span class="r"><i style="width:' + pctN(p.j, mx).toFixed(2) + '%;background:' + COLOR.jasa + '"></i><i style="width:' + pctN(p.m, mx).toFixed(2) + '%;background:' + COLOR.part + '"></i></span><span class="num">' + fmtShort(p.v) + ' <em>' + pctCell(p.v, R.s.tot) + '</em></span></button>';
@@ -1604,17 +1620,17 @@ window.IPC_CLOUD = {
       function renderRekap() {
         var R = buildReport('ALL'), cols = rekapCols(R.sd);
         renderRekapMini(R);
-        byId('rekapTableA').innerHTML = rekapHead(cols, 'Porsi s.d.') + '<tbody>' + R.terminals.map(function (t) {
+        byId('rekapTableA').innerHTML = rekapHead(cols, 'Porsi') + '<tbody>' + R.terminals.map(function (t) {
           var d = R.mx.data[t];
           return rekapGroup(t, [['Jasa', d.jasa, '', R.s.tot], ['Spare Part', d.mat, '', R.s.tot], ['Total', addArr(d.jasa, d.mat), 'tot', R.s.tot]], cols, R.sd);
         }).join('') + rekapGroup('Semua Terminal', [['Jasa', R.jasa, 'all', R.s.tot], ['Spare Part', R.mat, 'all', R.s.tot], ['Total', R.tot, 'grand', R.s.tot]], cols, R.sd) + '</tbody>';
-        var all = addArr(R.rutin, R.non), gd = sumRange(all, 1, R.sd);
-        byId('rekapTableB').innerHTML = rekapHead(cols, '% s.d.') + '<tbody>' + R.terminals.map(function (t) {
-          var d = R.mx.data[t], x = addArr(d.rutin, d.nonRutin), dn = sumRange(x, 1, R.sd);
+        var all = addArr(R.rutin, R.non), gd = pSum(all, R.sd);
+        byId('rekapTableB').innerHTML = rekapHead(cols, '%') + '<tbody>' + R.terminals.map(function (t) {
+          var d = R.mx.data[t], x = addArr(d.rutin, d.nonRutin), dn = pSum(x, R.sd);
           return rekapGroup(t, [['Rutin', d.rutin, '', dn], ['Non Rutin', d.nonRutin, '', dn], ['Total', x, 'tot', dn]], cols, R.sd);
         }).join('') + rekapGroup('Semua Terminal', [['Rutin', R.rutin, 'all', gd], ['Non Rutin', R.non, 'all', gd], ['Total', all, 'grand', gd]], cols, R.sd) + '</tbody>';
         fixSticky('rekapTableA'); fixSticky('rekapTableB');
-        byId('rekapBNote').textContent = 'Rutin = Work Tipe PM, selain itu Non Rutin. ' + (Math.round(R.s.belum) > 0 ? 'Tidak termasuk Spare Part tanpa Work Tipe sebesar Rp ' + fmtRp(R.s.belum) + ' s.d. ' + MONTHS[R.sd] + ', sehingga total tabel B lebih kecil dari Spare Part di tabel A.' : 'Semua Spare Part sudah memiliki Work Tipe, total tabel B sama dengan Spare Part di tabel A.');
+        byId('rekapBNote').textContent = 'Rutin = Work Tipe PM, selain itu Non Rutin. ' + (Math.round(R.s.belum) > 0 ? 'Tidak termasuk Spare Part tanpa Work Tipe sebesar Rp ' + fmtRp(R.s.belum) + ' ' + pLabL(R.sd) + ', sehingga total tabel B lebih kecil dari Spare Part di tabel A.' : 'Semua Spare Part sudah memiliki Work Tipe, total tabel B sama dengan Spare Part di tabel A.');
       }
 
       // ---------- Rincian per unit ----------
@@ -1630,20 +1646,20 @@ window.IPC_CLOUD = {
         var list = q ? base.filter(function (u) { return u.k.toUpperCase().replace(/[^A-Z0-9]/g, '').indexOf(q) !== -1; }) : base;
         var tot = new Array(13).fill(0), gt = 0, mx = 0;
         list.forEach(function (u) { tot = addArr(tot, u.a); }); base.forEach(function (u) { gt += u.v; mx = Math.max(mx, u.v); });
-        byId('unitSub').textContent = 'Peringkat dari biaya tertinggi s.d. ' + MONTHS[R.sd] + ', ' + (all ? 'semua terminal' : state.cabang) + (state.unitGroup === 'ALL' ? '' : ', ' + state.unitGroup);
+        byId('unitSub').textContent = 'Peringkat dari biaya tertinggi ' + pLabL(R.sd) + ', ' + (all ? 'semua terminal' : state.cabang) + (state.unitGroup === 'ALL' ? '' : ', ' + state.unitGroup);
         if (!list.length) { byId('unitTable').innerHTML = '<tbody><tr><td><div class="empty">' + (state.dataset.length ? 'Tidak ada unit yang cocok dengan filter ini.' : 'Belum ada data. Unggah file NON_KHS terlebih dahulu.') + '</div></td></tr></tbody>'; byId('unitMore').innerHTML = ''; return; }
         var ms = state.unitMode === 'full' ? ALL_M : [];
         var cells = function (a) {
           return ms.map(function (m) { return '<td class="num' + (m > R.sd ? ' off' : '') + '">' + fmtT(a[m]) + '</td>'; }).join('') +
             [1, 4, 7, 10].map(function (s) { return '<td class="num tw">' + fmtT(sumRange(a, s, s + 2)) + '</td>'; }).join('') +
-            '<td class="num sd">' + fmtT(sumRange(a, 1, R.sd)) + '</td><td class="num">' + fmtT(sumRange(a, 1, 12)) + '</td>';
+            '<td class="num sd">' + fmtT(pSum(a, R.sd)) + '</td><td class="num">' + fmtT(sumRange(a, 1, 12)) + '</td>';
         };
         var show = state.unitAll || q ? list : list.slice(0, UNIT_TOP);
         byId('unitTable').innerHTML = '<thead><tr><th class="st1">No</th><th class="st2">Kode Unit</th>' + (all ? '<th>Terminal</th>' : '') + '<th>Kelompok Alat</th>' + ms.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') +
-          '<th class="num tw">TW I</th><th class="num tw">TW II</th><th class="num tw">TW III</th><th class="num tw">TW IV</th><th class="num sd">S.d. ' + MONTHS[R.sd].slice(0, 3) + '</th><th class="num">Setahun</th><th class="share">Porsi</th></tr></thead><tbody>' +
+          '<th class="num tw">TW I</th><th class="num tw">TW II</th><th class="num tw">TW III</th><th class="num tw">TW IV</th><th class="num sd">' + pLab(R.sd).slice(0, 3) + '</th><th class="num">Setahun</th><th class="share">Porsi</th></tr></thead><tbody>' +
           show.map(function (u) {
             return '<tr><td class="st1">' + u.no + '</td><td class="st2">' + (u.k ? '<b>' + escapeHtml(u.k) + '</b>' : 'Kode alat kosong') + '</td>' + (all ? '<td>' + escapeHtml(u.area) + '</td>' : '') + '<td>' + u.g + '</td>' + cells(u.a) + '<td class="share">' + meter(pctN(u.v, mx)) + pctCell(u.v, gt) + '</td></tr>';
-          }).join('') + '</tbody><tfoot><tr class="all"><td class="st1"></td><td class="st2">Total ' + list.length.toLocaleString('id-ID') + ' baris</td>' + (all ? '<td></td>' : '') + '<td></td>' + cells(tot) + '<td class="share">' + pctCell(sumRange(tot, 1, R.sd), gt) + '</td></tr></tfoot>';
+          }).join('') + '</tbody><tfoot><tr class="all"><td class="st1"></td><td class="st2">Total ' + list.length.toLocaleString('id-ID') + ' baris</td>' + (all ? '<td></td>' : '') + '<td></td>' + cells(tot) + '<td class="share">' + pctCell(pSum(tot, R.sd), gt) + '</td></tr></tfoot>';
         fixSticky('unitTable');
         byId('unitMore').innerHTML = !q && list.length > UNIT_TOP ? '<button type="button" class="btn sm" id="btnUnitAll">' + (state.unitAll ? 'Tampilkan ' + UNIT_TOP + ' teratas' : 'Tampilkan semua ' + list.length.toLocaleString('id-ID') + ' unit') + '</button>' : '';
       }
@@ -1662,9 +1678,9 @@ window.IPC_CLOUD = {
           kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', 'Non Rutin ' + fmtShort(R.s.non));
 
         var td = function (a, f) { return ALL_M.map(function (m) { return '<td class="num' + (m > R.sd ? ' off' : '') + '">' + f(a, m) + '</td>'; }).join(''); };
-        var row = function (l, a, cls) { return '<tr class="' + (cls || '') + '"><td class="st1 solo" style="padding-left:18px">' + l + '</td>' + td(a, function (x, m) { return fmtT(x[m]); }) + '<td class="num sd">' + fmtT(sumRange(a, 1, R.sd)) + '</td><td class="num">' + fmtT(sumRange(a, 1, 12)) + '</td></tr>'; };
+        var row = function (l, a, cls) { return '<tr class="' + (cls || '') + '"><td class="st1 solo" style="padding-left:18px">' + l + '</td>' + td(a, function (x, m) { return fmtT(x[m]); }) + '<td class="num sd">' + fmtT(pSum(a, R.sd)) + '</td><td class="num">' + fmtT(sumRange(a, 1, 12)) + '</td></tr>'; };
         var grp = function (l) { return '<tr class="grp"><td class="st1 solo" style="padding-left:18px">' + l + '</td><td colspan="14"></td></tr>'; };
-        byId('cabangMatrixTable').innerHTML = '<thead><tr><th class="st1 solo" style="padding-left:18px">Uraian</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">S.d. ' + MONTHS[R.sd].slice(0, 3) + '</th><th class="num">Setahun</th></tr></thead><tbody>' +
+        byId('cabangMatrixTable').innerHTML = '<thead><tr><th class="st1 solo" style="padding-left:18px">Uraian</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">' + pLab(R.sd).slice(0, 3) + '</th><th class="num">Setahun</th></tr></thead><tbody>' +
           grp('Biaya tagihan') + row('Jasa', R.jasa) + row('Spare Part', R.mat) + row('Total Biaya', R.tot, 'tot') +
           grp('Sifat pemeliharaan Spare Part') + row('Rutin', R.rutin) + row('Non Rutin', R.non) + row('Belum ada Work Tipe', R.belum) +
           '<tr><td class="st1 solo" style="padding-left:18px">% Non Rutin</td>' + td(R.non, function (a, m) { return pctCell(a[m], a[m] + R.rutin[m]).replace(/^-$/, '–'); }) + '<td class="num sd">' + pctCell(R.s.non, R.s.non + R.s.rutin) + '</td><td class="num">' + pctCell(sumRange(R.non, 1, 12), sumRange(R.non, 1, 12) + sumRange(R.rutin, 1, 12)) + '</td></tr>' +
@@ -1673,13 +1689,13 @@ window.IPC_CLOUD = {
         monthlyChart('cab', 'chCabang', R, false);
         renderStatus('cbDonut', 'cbStatus', R);
 
-        var cnt = {}; state.dataset.forEach(function (r) { if (monthNameToNum(r.periode) <= R.sd) cnt[r.area] = (cnt[r.area] || 0) + 1; });
+        var cnt = {}; state.dataset.forEach(function (r) { if (inP(monthNameToNum(r.periode), R.sd)) cnt[r.area] = (cnt[r.area] || 0) + 1; });
         var tc = 0, sumRow = function (n, t, j, m, r, nr, c, cls, attr) {
           return '<tr class="' + cls + '"' + attr + '><td style="padding-left:18px">' + n + '</td><td>' + t + '</td><td class="num"><b>' + fmtT(j + m) + '</b></td><td class="num">' + pctCell(j + m, A.s.tot) + '</td><td class="num">' + fmtT(j) + '</td><td class="num">' + fmtT(m) + '</td><td class="num">' + fmtT(r) + '</td><td class="num">' + fmtT(nr) + '</td><td class="num">' + fmtT(m - r - nr) + '</td><td class="num">' + pctCell(r, r + nr) + '</td><td class="num">' + c.toLocaleString('id-ID') + '</td></tr>';
         };
         byId('cabangSummary').innerHTML = '<thead><tr><th style="padding-left:18px">No</th><th>Terminal</th><th class="num">Total Biaya</th><th class="num">Porsi</th><th class="num">Jasa</th><th class="num">Spare Part</th><th class="num">Rutin</th><th class="num">Non Rutin</th><th class="num">Belum ada Work Tipe</th><th class="num">Rasio Rutin</th><th class="num">Jumlah Baris</th></tr></thead><tbody>' +
           terms.map(function (t, i) {
-            var d = A.mx.data[t], s = function (a) { return sumRange(a, 1, R.sd); }, c = cnt[t] || 0; tc += c;
+            var d = A.mx.data[t], s = function (a) { return pSum(a, R.sd); }, c = cnt[t] || 0; tc += c;
             return sumRow(i + 1, '<b>' + escapeHtml(t) + '</b>', s(d.jasa), s(d.mat), s(d.rutin), s(d.nonRutin), c, ch === t ? 'sel' : '', ' tabindex="0" data-cabang="' + escapeHtml(t) + '"');
           }).join('') + '</tbody><tfoot>' + sumRow('', 'Semua Terminal', A.s.jasa, A.s.mat, A.s.rutin, A.s.non, tc, 'all', '') + '</tfoot>';
       }
@@ -1797,10 +1813,12 @@ window.IPC_CLOUD = {
         document.querySelectorAll('.rpt').forEach(function (e) { e.classList.toggle('hidden', !isRep); });
         byId('noDataNotice').classList.toggle('hidden', !isRep || state.dataset.length > 0);
         byId('demoNotice').classList.toggle('hidden', !state.isDemo);
-        byId('sdSelect').innerHTML = '<option value="0">' + MONTHS[sd.autoSd] + ' (data terakhir)</option>' + ALL_M.map(function (m) { return '<option value="' + m + '">' + MONTHS[m] + '</option>'; }).join('');
-        byId('sdSelect').value = String(state.sd);
-        document.querySelectorAll('.unit-note').forEach(function (e) { e.textContent = state.unit === 'jt' ? 'Dalam Rp juta' : 'Dalam Rupiah penuh'; });
-        document.querySelectorAll('.sd-note').forEach(function (e) { e.textContent = 'S.d. ' + MONTHS[sd.sdNum] + ', ' + (state.unit === 'jt' ? 'dalam Rp juta' : 'dalam Rupiah penuh') + '. Klik baris untuk membuka cabang.'; });
+        byId('sdSelect').innerHTML = '<optgroup label="Kumulatif"><option value="c0">S.d. ' + MONTHS[sd.autoSd] + ' (terakhir)</option>' + ALL_M.map(function (m) { return '<option value="c' + m + '">S.d. ' + MONTHS[m] + '</option>'; }).join('') + '</optgroup>' +
+          '<optgroup label="Satu bulan"><option value="m0">' + MONTHS[sd.autoSd] + ' (terakhir)</option>' + ALL_M.map(function (m) { return '<option value="m' + m + '">' + MONTHS[m] + ' saja</option>'; }).join('') + '</optgroup>';
+        byId('sdSelect').value = state.pmode + state.sd; byId('sdSelect').parentNode.classList.toggle('on', state.pmode === 'm' || state.sd > 0);
+        document.querySelectorAll('.rk-only').forEach(function (e) { e.classList.toggle('hidden', state.tab !== 'ringkasan'); });
+        document.querySelectorAll('.unit-note').forEach(function (e) { e.textContent = 'Dalam Rp juta'; });
+        document.querySelectorAll('.sd-note').forEach(function (e) { e.textContent = pLab(sd.sdNum) + ', ' + 'dalam Rp juta' + '. Klik baris untuk membuka cabang.'; });
       }
       function renderActive() { renderFrame(); RENDER[state.tab](); }
       function refreshAll() {
@@ -2073,7 +2091,7 @@ window.IPC_CLOUD = {
         JCATS.forEach(function (c) { o.cat[c.k] = { n: 0, v: 0 }; });
         JGROUPS.forEach(function (g) { o.grp[g[0]] = 0; });
         state.just.rows.forEach(function (r) {
-          if (r.b > R.sd) { o.later++; return; }
+          if (r.b > R.sd || (r.b && r.b < PF(R.sd))) { o.later++; return; }
           o.n++; o.all += r.v; if (!r.b) o.noMonth++;
           if (!o.cat[r.k]) { o.noCat++; o.noCatV += r.v; return; }
           o.cat[r.k].n++; o.cat[r.k].v += r.v;
@@ -2085,8 +2103,8 @@ window.IPC_CLOUD = {
       }
       function jNarrative(R, J) {
         var p = [];
-        if (R.rkap > 0) p.push('Realisasi biaya pemeliharaan s.d. ' + MONTHS[R.sd] + ' ' + dataYear() + ' sebesar ' + fmtShort(R.s.tot) + ', atau ' + pctCell(R.s.tot, R.rkap) + ' dari RKAP periode yang sama (' + fmtShort(R.rkap) + ')' + (J.over > 0 ? ', sehingga terjadi pelampauan sebesar ' + fmtShort(J.over) + '.' : '.'));
-        else p.push('Realisasi biaya pemeliharaan s.d. ' + MONTHS[R.sd] + ' ' + dataYear() + ' sebesar ' + fmtShort(R.s.tot) + '.');
+        if (R.rkap > 0) p.push('Realisasi biaya pemeliharaan ' + pLabL(R.sd) + ' ' + dataYear() + ' sebesar ' + fmtShort(R.s.tot) + ', atau ' + pctCell(R.s.tot, R.rkap) + ' dari RKAP periode yang sama (' + fmtShort(R.rkap) + ')' + (J.over > 0 ? ', sehingga terjadi pelampauan sebesar ' + fmtShort(J.over) + '.' : '.'));
+        else p.push('Realisasi biaya pemeliharaan ' + pLabL(R.sd) + ' ' + dataYear() + ' sebesar ' + fmtShort(R.s.tot) + '.');
         var cs = JCATS.filter(function (c) { return jSet(c.k).out && J.cat[c.k].v > 0; }).sort(function (a, b) { return (b.k === 'Safety') - (a.k === 'Safety') || J.cat[b.k].v - J.cat[a.k].v; });
         if (cs.length) {
           p.push('Terdapat pekerjaan yang tidak dianggarkan dalam RKAP sebesar ' + fmtShort(J.out) + ', yaitu:');
@@ -2129,7 +2147,7 @@ window.IPC_CLOUD = {
         if (J.noCat) w2.push(J.noCat + ' pekerjaan senilai ' + fmtShort(J.noCatV) + ' belum berkategori, jadi belum dihitung.' + (sug ? ' <button type="button" class="btn sm" id="jsApply" style="margin-left:6px">Terapkan ' + sug + ' saran kategori</button>' : ''));
         if (J.noMonth) w2.push(J.noMonth + ' pekerjaan belum memiliki bulan. Nilainya tetap dihitung di periode mana pun.');
         if (state.dataset.length) Object.keys(J.area).forEach(function (a) {
-          var d = R.mx.data[a], nr = d ? sumRange(d.mat, 1, R.sd) - sumRange(d.rutin, 1, R.sd) : 0;
+          var d = R.mx.data[a], nr = d ? pSum(d.mat, R.sd) - pSum(d.rutin, R.sd) : 0;
           if (J.area[a] > nr + 1) big.push(escapeHtml(a) + ' (daftar ' + fmtShort(J.area[a]) + ', NON_KHS ' + fmtShort(nr) + ')');
         });
         if (big.length) w2.push('Nilai di daftar lebih besar dari Spare Part non rutin di NON_KHS: ' + big.join('; ') + '. Periksa kemungkinan pekerjaan tercatat ganda.');
@@ -2349,7 +2367,7 @@ window.IPC_CLOUD = {
         });
         S.row(['Total di luar RKAP', '', { v: JCATS.reduce(function (q, c) { return q + (jSet(c.k).out ? J.cat[c.k].n : 0); }, 0), f: 'SUMIFS(C' + a + ':C' + z + ',F' + a + ':F' + z + ',"Ya")' }, { v: J.out, f: 'SUMIFS(D' + a + ':D' + z + ',F' + a + ':F' + z + ',"Ya")' }, { p: pctN(J.out, R.s.tot) / 100, f: 'IF(D' + real + '=0,0,D' + t + '/D' + real + ')' }, ''], 'grand'); S.gap();
         S.row(['Perbandingan dengan RKAP'], 'sec');
-        S.row(['RKAP s.d. ' + MONTHS[R.sd], '', '', R.rkap]); S.row(['Realisasi', '', '', R.s.tot]);
+        S.row(['RKAP ' + pLabL(R.sd), '', '', R.rkap]); S.row(['Realisasi', '', '', R.s.tot]);
         S.row(['Pelampauan (realisasi - RKAP)', '', '', { v: J.over, f: 'D' + real + '-D' + (real - 1), z: '#,##0;-#,##0;"-"' }], 'tot');
         S.row(['Realisasi tanpa pekerjaan di luar RKAP', '', '', { v: J.net, f: 'D' + real + '-D' + t }]);
         S.row(['Serapan tanpa pekerjaan di luar RKAP', '', '', { p: pctN(J.net, R.rkap) / 100, f: 'IF(D' + (real - 1) + '=0,0,D' + (real + 2) + '/D' + (real - 1) + ')' }]); S.gap();
@@ -2360,7 +2378,7 @@ window.IPC_CLOUD = {
         var D = new XSheet([7, 12, 18, 16, 60, 18, 15, 40, 16, 28]);
         D.row(['Daftar Pekerjaan Non Rutin ' + dataYear()], 'title'); D.row(['Diurutkan dari nilai terbesar. Sheet ini bisa diimpor kembali di halaman Realisasi vs RKAP.'], 'sub'); D.gap();
         D.row(['No', 'Bulan', 'Cabang', 'Kode Unit', 'Uraian Pekerjaan / Part', 'Nilai (Rp)', 'Kategori', 'Keterangan', 'Masuk periode', 'Kategori (catatan asal)'], 'head');
-        list.forEach(function (r, i) { D.row([{ v: i + 1, z: 'General' }, r.b ? MONTHS[r.b] : '', r.a, r.u, r.d, r.v, r.k, r.n, r.b > R.sd ? 'Tidak' : 'Ya', r.c]); });
+        list.forEach(function (r, i) { D.row([{ v: i + 1, z: 'General' }, r.b ? MONTHS[r.b] : '', r.a, r.u, r.d, r.v, r.k, r.n, r.b > R.sd || (r.b && r.b < PF(R.sd)) ? 'Tidak' : 'Ya', r.c]); });
         var wd = D.done(); wd['!autofilter'] = { ref: 'A4:J' + last };
         XLSX.utils.book_append_sheet(wb, wd, 'DATA_NONRUTIN'); panes.push([4, 0]);
       }
@@ -2436,34 +2454,34 @@ window.IPC_CLOUD = {
           var c = function (col, v) { return sum ? { v: v, f: 'SUM(' + col + a + ':' + col + z + ')' } : v; };
           S.row([n, c('B', j), c('C', m), { v: j + m, f: 'B' + i + '+C' + i }, { p: pctN(j + m, R.s.tot) / 100, f: 'IF(D$' + gr + '=0,0,D' + i + '/D$' + gr + ')' }, c('F', r), c('G', nr), { v: m - r - nr, f: 'C' + i + '-F' + i + '-G' + i }, { p: pctN(r, r + nr) / 100, f: 'IF(F' + i + '+G' + i + '=0,0,F' + i + '/(F' + i + '+G' + i + '))' }], kind);
         };
-        R.terminals.forEach(function (t) { var d = R.mx.data[t], s = function (x) { return sumRange(x, 1, sd); }; trow(t, s(d.jasa), s(d.mat), s(d.rutin), s(d.nonRutin), S.r + 1); });
+        R.terminals.forEach(function (t) { var d = R.mx.data[t], s = function (x) { return pSum(x, sd); }; trow(t, s(d.jasa), s(d.mat), s(d.rutin), s(d.nonRutin), S.r + 1); });
         trow('Semua Terminal', R.s.jasa, R.s.mat, R.s.rutin, R.s.non, gr, 'grand', true);
         XLSX.utils.book_append_sheet(wb, S.done(), 'RINGKASAN'); panes.push(null);
 
         // --- REKAP ---
         var K = new XSheet([18, 20].concat(rep(12, 14), rep(4, 15), [16, 16, 10]));
-        var yr = dataYear(), hd = function (c1, last) { K.row([c1, 'Uraian'].concat(MONTHS.slice(1), ['TW I', 'TW II', 'TW III', 'TW IV', 'S.d. ' + MONTHS[sd], 'Setahun', last]), 'head'); };
+        var yr = dataYear(), hd = function (c1, last) { K.row([c1, 'Uraian'].concat(MONTHS.slice(1), ['TW I', 'TW II', 'TW III', 'TW IV', pLab(sd), 'Setahun', last]), 'head'); };
         // src: null = nilai data, atau fungsi(kolom) -> rumus
         var line = function (n, u, arr, kind, src, pf, p) {
           var i = K.r + 1, out = [n, u];
           ALL_M.forEach(function (m) { out.push(src ? { v: arr[m], f: src(L(m + 1)) } : arr[m]); });
           [0, 1, 2, 3].forEach(function (q) { out.push({ v: sumRange(arr, q * 3 + 1, q * 3 + 3), f: 'SUM(' + L(q * 3 + 2) + i + ':' + L(q * 3 + 4) + i + ')' }); });
-          out.push({ v: sumRange(arr, 1, sd), f: 'SUM(C' + i + ':' + L(sd + 1) + i + ')' }, { v: sumRange(arr, 1, 12), f: 'SUM(C' + i + ':N' + i + ')' }, { p: p / 100, f: pf(i) });
+          out.push({ v: pSum(arr, sd), f: 'SUM(' + L(PF(sd) + 1) + i + ':' + L(sd + 1) + i + ')' }, { v: sumRange(arr, 1, 12), f: 'SUM(C' + i + ':N' + i + ')' }, { p: p / 100, f: pf(i) });
           K.row(out, kind);
         };
         var block = function (title, c1, last, lab, k1, k2, t1, t2, ownDen) {
-          var both = addArr(t1, t2), gTot = sumRange(both, 1, sd), first = K.r + 2, gRow = first + R.terminals.length * 3 + 2, rows = [[], []];
+          var both = addArr(t1, t2), gTot = pSum(both, sd), first = K.r + 2, gRow = first + R.terminals.length * 3 + 2, rows = [[], []];
           if (title) K.row([title], 'sec'), first++, gRow++;
           hd(c1, last);
           R.terminals.forEach(function (t) {
-            var d = R.mx.data[t], i = K.r + 1, x = addArr(d[k1], d[k2]), den = ownDen ? sumRange(x, 1, sd) : gTot, dr = ownDen ? i + 2 : gRow;
-            var pf = function (r) { return 'IF(S$' + dr + '=0,0,S' + r + '/S$' + dr + ')'; }, sp = function (q) { return pctN(sumRange(q, 1, sd), den); };
+            var d = R.mx.data[t], i = K.r + 1, x = addArr(d[k1], d[k2]), den = ownDen ? pSum(x, sd) : gTot, dr = ownDen ? i + 2 : gRow;
+            var pf = function (r) { return 'IF(S$' + dr + '=0,0,S' + r + '/S$' + dr + ')'; }, sp = function (q) { return pctN(pSum(q, sd), den); };
             rows[0].push(i); rows[1].push(i + 1);
             line(t, lab[0], d[k1], '', null, pf, sp(d[k1])); line(t, lab[1], d[k2], '', null, pf, sp(d[k2]));
             line(t, 'Total', x, 'tot', function (c) { return c + i + '+' + c + (i + 1); }, pf, sp(x));
           });
           var pg = function (r) { return 'IF(S$' + gRow + '=0,0,S' + r + '/S$' + gRow + ')'; };
-          [t1, t2].forEach(function (t, q) { line('Semua Terminal', 'Total ' + lab[q], t, 'all', function (c) { return rows[q].map(function (r) { return c + r; }).join('+'); }, pg, pctN(sumRange(t, 1, sd), gTot)); });
+          [t1, t2].forEach(function (t, q) { line('Semua Terminal', 'Total ' + lab[q], t, 'all', function (c) { return rows[q].map(function (r) { return c + r; }).join('+'); }, pg, pctN(pSum(t, sd), gTot)); });
           line('Semua Terminal', ownDen ? 'Rutin + Non Rutin' : 'Total Biaya', both, 'grand', function (c) { return c + (gRow - 2) + '+' + c + (gRow - 1); }, pg, gTot ? 100 : 0);
         };
         K.row(['Rekap Biaya Pemeliharaan Alat B/M ' + yr + ': Jasa (Lumsum) dan Spare Part'], 'title'); K.row([per + '  |  dalam Rupiah'], 'sub'); K.gap();
@@ -2474,10 +2492,10 @@ window.IPC_CLOUD = {
         // --- LAP_CABANG (cabang yang sedang dipilih) ---
         var C = buildReport(state.cabang), B = new XSheet([32].concat(rep(12, 14), [16, 16]));
         B.row(['Laporan Biaya Pemeliharaan: ' + (state.cabang === 'ALL' ? 'Semua Terminal' : state.cabang)], 'title'); B.row([per + '  |  dalam Rupiah'], 'sub'); B.gap();
-        B.row(['Uraian'].concat(MONTHS.slice(1), ['S.d. ' + MONTHS[sd], 'Setahun']), 'head');
+        B.row(['Uraian'].concat(MONTHS.slice(1), [pLab(sd), 'Setahun']), 'head');
         var bl = function (n, arr, kind, up) {
           var i = B.r + 1;
-          B.row([n].concat(ALL_M.map(function (m) { return up ? { v: arr[m], f: 'SUM(' + L(m) + (i - up) + ':' + L(m) + (i - 1) + ')' } : arr[m]; }), [{ v: sumRange(arr, 1, sd), f: 'SUM(B' + i + ':' + L(sd) + i + ')' }, { v: sumRange(arr, 1, 12), f: 'SUM(B' + i + ':M' + i + ')' }]), kind);
+          B.row([n].concat(ALL_M.map(function (m) { return up ? { v: arr[m], f: 'SUM(' + L(m) + (i - up) + ':' + L(m) + (i - 1) + ')' } : arr[m]; }), [{ v: pSum(arr, sd), f: 'SUM(' + L(PF(sd)) + i + ':' + L(sd) + i + ')' }, { v: sumRange(arr, 1, 12), f: 'SUM(B' + i + ':M' + i + ')' }]), kind);
         };
         bl('Jasa (tagihan)', C.jasa); bl('Spare Part (tagihan)', C.mat); bl('Total Biaya', C.tot, 'tot', 2); B.gap();
         bl('Spare Part Rutin', C.rutin); bl('Spare Part Non Rutin', C.non); var nr = B.r;
@@ -2493,14 +2511,14 @@ window.IPC_CLOUD = {
         var uN = R.units.length, uA = 5, uZ = 4 + uN, sdc = L(4 + sd), seen = {}, rk = 0, uT = new Array(13).fill(0);
         R.units.forEach(function (u) { uT = addArr(uT, u.a); });
         var uRow = function (head, arr, kind, sum) {
-          var i = U.r + 1, c = function (col, v, f) { return { v: v, f: sum ? 'SUBTOTAL(109,' + col + uA + ':' + col + uZ + ')' : f }; }, sv = sumRange(arr, 1, sd);
+          var i = U.r + 1, c = function (col, v, f) { return { v: v, f: sum ? 'SUBTOTAL(109,' + col + uA + ':' + col + uZ + ')' : f }; }, sv = pSum(arr, sd);
           U.row(head.concat(ALL_M.map(function (m) { return sum ? c(L(m + 4), arr[m]) : arr[m]; }),
             [0, 1, 2, 3].map(function (q) { return c(L(17 + q), sumRange(arr, q * 3 + 1, q * 3 + 3), 'SUM(' + L(q * 3 + 5) + i + ':' + L(q * 3 + 7) + i + ')'); }),
-            [c('V', sv, 'SUM(F' + i + ':' + sdc + i + ')'), c('W', sumRange(arr, 1, 12), 'SUM(F' + i + ':Q' + i + ')'), { p: pctN(sv, R.s.mat) / 100, f: 'IF(V$3=0,0,V' + i + '/V$3)' }]), kind);
+            [c('V', sv, 'SUM(' + L(PF(sd) + 4) + i + ':' + sdc + i + ')'), c('W', sumRange(arr, 1, 12), 'SUM(F' + i + ':Q' + i + ')'), { p: pctN(sv, R.s.mat) / 100, f: 'IF(V$3=0,0,V' + i + '/V$3)' }]), kind);
         };
         if (uN) {
           uRow(['Total', '', '', '', ''], uT, 'all', true);
-          U.row(['Peringkat', 'Peringkat di terminal', 'Kode Unit', 'Terminal', 'Kelompok Alat'].concat(MONTHS.slice(1), ['TW I', 'TW II', 'TW III', 'TW IV', 'S.d. ' + MONTHS[sd], 'Setahun', 'Porsi']), 'head');
+          U.row(['Peringkat', 'Peringkat di terminal', 'Kode Unit', 'Terminal', 'Kelompok Alat'].concat(MONTHS.slice(1), ['TW I', 'TW II', 'TW III', 'TW IV', pLab(sd), 'Setahun', 'Porsi']), 'head');
           U.ws['!rows'][3] = { hpt: 30 };
           R.units.forEach(function (u) { if (u.k) { rk++; seen[u.area] = (seen[u.area] || 0) + 1; } uRow([u.k ? rk : '', u.k ? seen[u.area] : '', u.k || 'Kode alat kosong', u.area, u.g], u.a, ''); });
         } else U.row(['Belum ada data Spare Part.'], 'sub');
@@ -2519,7 +2537,7 @@ window.IPC_CLOUD = {
           N.row([MONTHS[m], b, r, { v: b - r, f: 'B' + i + '-C' + i }, { p: pctN(r, b) / 100, f: 'IF(B' + i + '=0,0,C' + i + '/B' + i + ')' }, { v: cb, f: 'SUM(B$5:B' + i + ')' }, { v: cr, f: 'SUM(C$5:C' + i + ')' }, { p: pctN(cr, cb) / 100, f: 'IF(F' + i + '=0,0,G' + i + '/F' + i + ')' }, rkapStatus(r, b)[0]]);
         });
         var e = 4 + sd, g = N.r + 1;
-        N.row(['S.d. ' + MONTHS[sd], { v: R.rkap, f: 'SUM(B5:B' + e + ')' }, { v: R.s.tot, f: 'SUM(C5:C' + e + ')' }, { v: R.rkap - R.s.tot, f: 'B' + g + '-C' + g }, { p: pctN(R.s.tot, R.rkap) / 100, f: 'IF(B' + g + '=0,0,C' + g + '/B' + g + ')' }, '', '', '', rkapStatus(R.s.tot, R.rkap)[0]], 'grand');
+        N.row([pLab(sd), { v: R.rkap, f: 'SUM(B' + (4 + PF(sd)) + ':B' + e + ')' }, { v: R.s.tot, f: 'SUM(C' + (4 + PF(sd)) + ':C' + e + ')' }, { v: R.rkap - R.s.tot, f: 'B' + g + '-C' + g }, { p: pctN(R.s.tot, R.rkap) / 100, f: 'IF(B' + g + '=0,0,C' + g + '/B' + g + ')' }, '', '', '', rkapStatus(R.s.tot, R.rkap)[0]], 'grand');
         XLSX.utils.book_append_sheet(wb, N.done(), 'ANALISA'); panes.push([4, 1]);
 
         addJustSheets(wb, panes, R, per);
@@ -2632,15 +2650,13 @@ window.IPC_CLOUD = {
       });
       on('btnResetGroups', 'click', function () { saveGroups(DEFAULT_GROUPS, 'Kelompok alat diisi nilai bawaan.'); });
       on('rkArea', 'change', function () { state.rkArea = this.value; state.rkHeatAll = false; renderActive(); });
-      on('rkAreaAll', 'click', function () { state.rkArea = 'ALL'; renderActive(); });
       on('rkTerminal', 'click', function (e) { var b = e.target.closest('[data-rkarea]'); if (b) { state.rkArea = b.dataset.rkarea; state.rkHeatAll = false; renderActive(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
       on('rkHeatMore', 'click', function (e) { if (e.target.closest('#rkHeatToggle')) { state.rkHeatAll = !state.rkHeatAll; renderRingkasan(); } });
       on('cabangSummary', 'keydown', function (e) { var r = e.target.closest('[data-cabang]'); if (r && e.key === 'Enter') openCabang(r.dataset.cabang); });
       document.querySelectorAll('.nav-btn').forEach(function (b) { on(b, 'click', function () { switchTab(b.dataset.tab); }); });
       on('btnOpenSidebar', 'click', openSidebar); on('sidebarOverlay', 'click', closeSidebar);
       on(document, 'keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
-      on('sdSelect', 'change', function () { state.sd = parseInt(this.value, 10) || 0; renderActive(); });
-      on('unitSeg', 'click', function (e) { var b = e.target.closest('button'); if (!b) return; state.unit = b.dataset.unit; document.body.classList.toggle('unit-rp', state.unit === 'rp'); this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderActive(); });
+      on('sdSelect', 'change', function () { state.pmode = this.value[0]; state.sd = parseInt(this.value.slice(1), 10) || 0; renderActive(); });
       on('rekapSeg', 'click', function (e) { var b = e.target.closest('button'); if (!b) return; state.rekapMode = b.dataset.mode; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderRekap(); });
       on('rekapArea', 'change', function () { state.rekapArea = this.value; renderRekapMini(buildReport('ALL')); });
       on('rekapMiniBars', 'click', function (e) { // klik terminal = filter, klik lagi = semua
