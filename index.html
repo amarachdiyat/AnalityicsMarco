@@ -82,6 +82,7 @@ window.IPC_CLOUD = {
     .tsel:first-child { border-radius: 10px 0 0 10px; } .tsel:hover { background: var(--blue-wash); }
     .tsel select { border: 0; background: none; height: 38px; padding: 0 6px; font-weight: 600; font-size: 13.5px; color: var(--ink); cursor: pointer; max-width: 210px; }
     .tsel select:focus-visible { outline: none; } .tsel:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+    .pmode { display: inline-flex; align-items: center; gap: 2px; padding: 4px; } .pmode button { border: 0; background: none; height: 30px; padding: 0 11px; border-radius: 7px; font: 600 12.5px/1 inherit; font-family: inherit; color: var(--ink-3); cursor: pointer; } .pmode button:hover { color: var(--ink); } .pmode button.on { background: var(--blue); color: #fff; } .pmode button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
     .tsel.on { background: var(--blue-wash); color: var(--blue); } .tsel.on select { color: var(--blue); }
     .ibtn { width: 42px; border: 0; background: none; color: var(--ink-2); border-radius: 0 10px 10px 0; display: grid; place-items: center; } .ibtn:hover { background: var(--blue-wash); color: var(--blue); }
     .tools .btn.pri { height: 40px; border-radius: 10px; padding: 0 16px; }
@@ -264,7 +265,7 @@ window.IPC_CLOUD = {
     }
     @media screen and (max-width: 900px) {
       .side { transform: translateX(-100%); transition: transform .2s; visibility: hidden; } .side.open { transform: none; visibility: visible; }
-      .main { margin-left: 0; padding: 14px 14px 32px; } .btn.menu { display: inline-flex; } .tools { width: 100%; } .tools { flex-wrap: wrap; } .tbar { order: 3; flex: 1 1 100%; min-width: 0; } .tools .btn.pri { margin-left: auto; } .tsel { flex: 1; min-width: 0; } .tsel select { max-width: none; width: 100%; font-size: 13px; text-overflow: ellipsis; } .tsel { padding-left: 10px; gap: 6px; } .seg button { padding: 0 8px; font-size: 12.5px; }
+      .main { margin-left: 0; padding: 14px 14px 32px; } .btn.menu { display: inline-flex; } .tools { width: 100%; } .tools { flex-wrap: wrap; } .tbar { order: 3; flex: 1 1 100%; min-width: 0; } .tools .btn.pri { margin-left: auto; } .tsel { flex: 1; min-width: 0; } .pmode { padding: 4px 3px; } .pmode button { padding: 0 8px; } .tsel select { max-width: none; width: 100%; font-size: 13px; text-overflow: ellipsis; } .tsel { padding-left: 10px; gap: 6px; } .seg button { padding: 0 8px; font-size: 12.5px; }
       .kpis, .kpis.four, .kpis.three, .steps, .ctx, .hc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis .kpi { grid-column: auto !important; }
       .kpis:not(.four) .kpi:first-child { grid-column: span 2 !important; }
       .jl { grid-template-columns: minmax(0, 1fr); } .mini-g { grid-template-columns: minmax(0, 1fr); gap: 12px; } .strip { flex-basis: 100%; } .strip .split { order: 3; flex-basis: 100%; border-left: 0 !important; padding-left: 0 !important; }
@@ -324,7 +325,7 @@ window.IPC_CLOUD = {
         <button id="btnOpenSidebar" type="button" class="btn menu" aria-label="Buka menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
         <div class="tbar rpt">
           <label class="tsel rk-only" title="Area"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><select id="rkArea" aria-label="Area"></select></label>
-          <label class="tsel" title="Periode"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><select id="sdSelect" aria-label="Periode"></select></label>
+          <div class="pmode" role="group" aria-label="Jenis periode"><button type="button" data-pmode="m" title="Hanya bulan yang dipilih">Bulan</button><button type="button" data-pmode="c" title="Kumulatif Januari sampai bulan yang dipilih">S.d.</button></div><label class="tsel" title="Periode"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><select id="sdSelect" aria-label="Periode"></select></label>
           <button id="btnPrint" type="button" class="ibtn" title="Cetak / simpan PDF" aria-label="Cetak atau simpan PDF"><svg class="ic" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"/></svg></button>
         </div>
         <button id="btnExportExcel" type="button" class="btn pri"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M4 19h16"/></svg>Unduh Excel</button>
@@ -1813,9 +1814,10 @@ window.IPC_CLOUD = {
         document.querySelectorAll('.rpt').forEach(function (e) { e.classList.toggle('hidden', !isRep); });
         byId('noDataNotice').classList.toggle('hidden', !isRep || state.dataset.length > 0);
         byId('demoNotice').classList.toggle('hidden', !state.isDemo);
-        byId('sdSelect').innerHTML = '<optgroup label="Kumulatif"><option value="c0">S.d. ' + MONTHS[sd.autoSd] + ' (terakhir)</option>' + ALL_M.map(function (m) { return '<option value="c' + m + '">S.d. ' + MONTHS[m] + '</option>'; }).join('') + '</optgroup>' +
-          '<optgroup label="Satu bulan"><option value="m0">' + MONTHS[sd.autoSd] + ' (terakhir)</option>' + ALL_M.map(function (m) { return '<option value="m' + m + '">' + MONTHS[m] + ' saja</option>'; }).join('') + '</optgroup>';
-        byId('sdSelect').value = state.pmode + state.sd; byId('sdSelect').parentNode.classList.toggle('on', state.pmode === 'm' || state.sd > 0);
+        var mPre = state.pmode === 'm' ? '' : 'S.d. ';
+        byId('sdSelect').innerHTML = '<option value="0">' + mPre + MONTHS[sd.autoSd] + ' (terakhir)</option>' + ALL_M.map(function (m) { return '<option value="' + m + '">' + mPre + MONTHS[m] + '</option>'; }).join('');
+        byId('sdSelect').value = String(state.sd); byId('sdSelect').parentNode.classList.toggle('on', state.sd > 0);
+        document.querySelectorAll('[data-pmode]').forEach(function (b) { var on = b.getAttribute('data-pmode') === state.pmode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
         document.querySelectorAll('.rk-only').forEach(function (e) { e.classList.toggle('hidden', state.tab !== 'ringkasan'); });
         document.querySelectorAll('.unit-note').forEach(function (e) { e.textContent = 'Dalam Rp juta'; });
         document.querySelectorAll('.sd-note').forEach(function (e) { e.textContent = pLab(sd.sdNum) + ', ' + 'dalam Rp juta' + '. Klik baris untuk membuka cabang.'; });
@@ -2656,7 +2658,8 @@ window.IPC_CLOUD = {
       document.querySelectorAll('.nav-btn').forEach(function (b) { on(b, 'click', function () { switchTab(b.dataset.tab); }); });
       on('btnOpenSidebar', 'click', openSidebar); on('sidebarOverlay', 'click', closeSidebar);
       on(document, 'keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
-      on('sdSelect', 'change', function () { state.pmode = this.value[0]; state.sd = parseInt(this.value.slice(1), 10) || 0; renderActive(); });
+      on('sdSelect', 'change', function () { state.sd = parseInt(this.value, 10) || 0; renderActive(); });
+      document.querySelectorAll('[data-pmode]').forEach(function (b) { b.addEventListener('click', function () { if (state.pmode === b.getAttribute('data-pmode')) return; state.pmode = b.getAttribute('data-pmode'); renderActive(); }); });
       on('rekapSeg', 'click', function (e) { var b = e.target.closest('button'); if (!b) return; state.rekapMode = b.dataset.mode; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderRekap(); });
       on('rekapArea', 'change', function () { state.rekapArea = this.value; renderRekapMini(buildReport('ALL')); });
       on('rekapMiniBars', 'click', function (e) { // klik terminal = filter, klik lagi = semua
