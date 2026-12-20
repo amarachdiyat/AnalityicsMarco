@@ -207,6 +207,7 @@ window.IPC_CLOUD = {
     .jwhy { display: block; width: 100%; border: 1px solid transparent; border-radius: 7px; background: none; padding: 4px 6px; font: 12.5px/1.4 var(--sans); color: var(--ink-2); resize: vertical; } .jwhy:hover, .jwhy:focus { border-color: #c3d3e2; background: #fff; }
     .tb input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--blue); vertical-align: middle; } .jlist select { padding: 4px 2px; }
     .jbox { margin-top: 14px; } .jtog { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; text-align: left; } .jtog:hover { background: #f8fbfe; } .jtog b { display: block; font-size: 15px; font-weight: 600; } .jtog small { font-size: 12.5px; color: var(--ink-2); } #jsBody { padding-top: 14px; }
+    .area-pick { height: 40px; font-size: 14px; padding-left: 12px; border-color: #b9cfe3; } .area-pick select { font-size: 14px; min-width: 170px; } .area-pick svg { color: var(--blue); }
     .unit-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; } .unit-tools .inp { width: 170px; }
     .tb.dense.unit th, .tb.dense.unit td { padding: 6px 8px; } .tb.dense.unit .st1 { min-width: 52px; width: 52px; padding-left: 18px; } .tb.dense.unit .st2 { left: var(--l2, 52px); min-width: 120px; }
     .tb.unit .share { min-width: 150px; } .tb.unit .meter { width: 80px; margin: 0 8px 0 0; }
@@ -329,19 +330,20 @@ window.IPC_CLOUD = {
 
     <!-- ===== RINGKASAN ===== -->
     <section id="tab-ringkasan" class="tab-panel">
+      <div class="bar-row no-print" style="margin-bottom:12px"><label class="field-in area-pick"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Area <select id="rkArea" aria-label="Pilih area"></select></label><button type="button" id="rkAreaAll" class="btn sm hidden">Kembali ke semua terminal</button></div>
       <div id="rkKpis" class="kpis"></div>
       <div class="grid">
         <div class="card c8 fill">
-          <div class="card-h"><h2>Realisasi bulanan terhadap RKAP</h2>
-            <div class="legend"><span><i class="dot" style="background:var(--part)"></i>Spare Part</span><span><i class="dot" style="background:var(--jasa)"></i>Jasa (Lumsum)</span><span><i class="dash"></i>RKAP</span></div></div>
+          <div class="card-h"><h2 id="rkTrendTitle">Realisasi bulanan terhadap RKAP</h2>
+            <div class="legend"><span><i class="dot" style="background:var(--part)"></i>Spare Part</span><span><i class="dot" style="background:var(--jasa)"></i>Jasa (Lumsum)</span><span id="rkTrendRkap"><i class="dash"></i>RKAP</span></div></div>
           <div class="chart"><canvas id="chTrend" role="img" aria-label="Grafik realisasi bulanan terhadap RKAP"></canvas></div>
         </div>
         <div class="card c4"><div class="card-h"><h2>Catatan utama</h2></div><ul id="rkNotes" class="notes"></ul></div>
-        <div class="card c4 mid"><div class="card-h"><h2>Biaya per terminal</h2><p>Klik untuk rincian</p></div><div id="rkTerminal" class="bars"></div></div>
+        <div class="card c4 mid"><div class="card-h"><h2 id="rkTermTitle">Biaya per terminal</h2><p id="rkTermSub">Klik untuk rincian</p></div><div id="rkTerminal" class="bars"></div></div>
         <div class="card c4 mid"><div class="card-h"><h2>Sifat pemeliharaan Spare Part</h2></div><div id="rkStatus"></div></div>
         <div class="card c4"><div class="card-h"><h2>8 alat dengan biaya terbesar</h2><p>Spare Part</p></div><div id="rkAlat" class="bars"></div></div>
-        <div class="card c12 flush"><div class="card-h"><h2>Sebaran biaya per terminal dan bulan</h2><p>Jasa + Spare Part, Rp juta. Warna lebih gelap = biaya lebih besar.</p></div>
-          <div class="scroll" style="margin-top:12px"><table id="rkHeat" class="tb heat"></table></div></div>
+        <div class="card c12 flush"><div class="card-h"><h2 id="rkHeatTitle">Sebaran biaya per terminal dan bulan</h2><p id="rkHeatSub"></p></div>
+          <div class="scroll" style="margin-top:12px"><table id="rkHeat" class="tb heat"></table></div><div id="rkHeatMore" class="foot no-print"></div></div>
       </div>
     </section>
 
@@ -602,6 +604,7 @@ window.IPC_CLOUD = {
         cabang: 'ALL',
         isDemo: false,
         groups: null,
+        rkArea: 'ALL', rkHeatAll: false,
         just: { rows: [], cats: {}, next: 0 }, jf: { k: 'ALL', a: 'ALL', q: '', p: 1 }, jo: { k: 'ALL', a: 'ALL', b: 0, p: 1, min: 10000000, sel: {} },
         rekapArea: 'ALL',
         unitMode: 'tw', unitGroup: 'ALL', unitAll: false,
@@ -1443,33 +1446,87 @@ window.IPC_CLOUD = {
       }
 
       // ---------- Ringkasan ----------
+      // Catatan untuk satu area
+      function buildAreaNotes(R, A, ar) {
+        var n = [], per = A.terminals.map(function (t) { return { t: t, v: sumRange(A.mx.data[t].jasa, 1, A.sd) + sumRange(A.mx.data[t].mat, 1, A.sd) }; }).sort(function (a, b) { return b.v - a.v; });
+        var rk = per.map(function (x) { return x.t; }).indexOf(ar) + 1;
+        if (R.s.tot > 0) n.push([ar + ' menyerap ' + pctCell(R.s.tot, A.s.tot) + ' biaya seluruh terminal.', 'Peringkat ' + rk + ' dari ' + per.length + ' terminal, nilainya ' + fmtShort(R.s.tot) + '.']);
+        var top = 1; for (var m = 2; m <= R.sd; m++) if (R.tot[m] > R.tot[top]) top = m;
+        if (R.tot[top] > 0) n.push(['Biaya tertinggi pada ' + MONTHS[top] + ', ' + fmtShort(R.tot[top]) + '.', 'Rata-rata ' + fmtShort(R.s.tot / R.sd) + ' per bulan.']);
+        if (R.alat[0]) { var t3 = R.alat.slice(0, 3).reduce(function (a, x) { return a + x.v; }, 0); n.push(['Alat terbesar ' + R.alat[0].k + ', ' + fmtShort(R.alat[0].v) + '.', '3 alat teratas menyerap ' + pctCell(t3, R.s.mat) + ' Spare Part area ini.']); }
+        var g = [['Alat Utama', R.s.utama], ['Alat Angkat', R.s.angkat], ['Alat Bantu', R.s.bantu]].sort(function (a, b) { return b[1] - a[1]; });
+        if (g[0][1] > 0) n.push([g[0][0] + ' paling besar, ' + pctCell(g[0][1], R.s.mat) + ' dari Spare Part.', 'Nilainya ' + fmtShort(g[0][1]) + ', disusul ' + g[1][0] + ' ' + fmtShort(g[1][1]) + '.']);
+        if (R.s.rutin + R.s.non > 0) n.push(['Non Rutin ' + pctCell(R.s.non, R.s.rutin + R.s.non) + ' dari Spare Part yang sudah memiliki WO.', 'Nilainya ' + fmtShort(R.s.non) + ', Rutin (PM) ' + fmtShort(R.s.rutin) + '.']);
+        else if (R.s.mat > 0) n.push(['WO Tracking ' + ar + ' belum diunggah.', 'Rasio Rutin dan Work Tipe belum bisa dihitung untuk area ini.']);
+        if (Math.round(R.s.belum) > 0 && R.s.rutin + R.s.non > 0) n.push([fmtShort(R.s.belum) + ' Spare Part belum memiliki Work Tipe.', 'Lengkapi di menu Perlu Review.']);
+        var c = coverage().filter(function (x) { return x.t === ar; })[0];
+        if (c && c.n) { var first = ALL_M.filter(function (m) { return c.m[m]; })[0], miss = ALL_M.filter(function (m) { return m <= R.sd && !c.m[m] && (BASE_TERMINALS.indexOf(ar) !== -1 || m > first); }); if (miss.length) n.push(['Data Spare Part belum lengkap.', 'Belum ada ' + miss.map(function (m) { return MONTHS[m]; }).join(', ') + '.']); }
+        return n;
+      }
+      var HEAT_TOP = 15;
+      function heatCells(rows, sd) { // rows: [label, arr(13)]
+        var hi = 0, lo = Infinity;
+        rows.forEach(function (r) { ALL_M.forEach(function (m) { var v = m <= sd ? r[1][m] : 0; if (v > 0) { hi = Math.max(hi, v); lo = Math.min(lo, v); } }); });
+        return function (v, m, dec) {
+          if (!v || m > sd) return '<td class="h off">–</td>';
+          var k = hi > lo ? (v - lo) / (hi - lo) : .5, mix = function (a, b) { return Math.round(a + (b - a) * k); };
+          return '<td class="h" title="' + MONTHS[m] + ': Rp ' + fmtRp(v) + '" style="background:rgb(' + mix(230, 31) + ',' + mix(241, 95) + ',' + mix(250, 168) + ');color:' + (k > .74 ? '#fff' : '#14304d') + '">' + deciFmt(v / 1e6, dec) + '</td>';
+        };
+      }
+
       function renderRingkasan() {
-        var R = buildReport('ALL'), st = rkapStatus(R.s.tot, R.rkap), p = pctN(R.s.tot, R.rkap), dev = R.rkap - R.s.tot;
+        var A = buildReport('ALL');
+        if (state.rkArea !== 'ALL' && A.terminals.indexOf(state.rkArea) === -1) state.rkArea = 'ALL';
+        var ar = state.rkArea, one = ar !== 'ALL', R = one ? buildReport(ar) : A, st = rkapStatus(R.s.tot, R.rkap), p = pctN(R.s.tot, R.rkap), dev = R.rkap - R.s.tot;
+        byId('rkArea').innerHTML = ['ALL'].concat(A.terminals).map(function (t) { return '<option value="' + escapeHtml(t) + '">' + (t === 'ALL' ? 'Semua Terminal' : escapeHtml(t)) + '</option>'; }).join('');
+        byId('rkArea').value = ar; byId('rkAreaAll').classList.toggle('hidden', !one);
+        if (one) byId('pageSub').textContent = byId('pageSub').textContent.replace(/, \d+ terminal\.$/, ', ' + ar + '.');
+        var per = A.terminals.map(function (t) { var j = sumRange(A.mx.data[t].jasa, 1, A.sd), m = sumRange(A.mx.data[t].mat, 1, A.sd); return { t: t, j: j, m: m, v: j + m }; }).sort(function (a, b) { return b.v - a.v; });
+        var second = !one
+          ? kpi('Serapan RKAP', '', '<div class="v">' + pctCell(R.s.tot, R.rkap) + ' ' + pill(st).replace('class="pill', 'style="vertical-align:5px;letter-spacing:0" class="pill') + '</div>', R.rkap > 0 ? (dev >= 0 ? 'Sisa ' : 'Lebih ') + fmtShort(Math.abs(dev)) + ' dari ' + fmtShort(R.rkap) : 'RKAP belum diisi di Pengaturan', meter(p, st[1] === 'good' ? '' : st[1]))
+          : kpi('Porsi dari seluruh terminal', '', '<div class="v">' + pctCell(R.s.tot, A.s.tot) + '</div>', 'Peringkat ' + (per.map(function (x) { return x.t; }).indexOf(ar) + 1) + ' dari ' + per.length + ' terminal', meter(pctN(R.s.tot, A.s.tot)));
         byId('rkKpis').innerHTML =
-          kpi('Total realisasi', '', bigVal(R.s.tot), 'Rata-rata ' + fmtShort(R.s.tot / R.sd) + ' per bulan', spark(R.tot, R.sd, '#7c93aa')) +
-          kpi('Serapan RKAP', '', '<div class="v">' + pctCell(R.s.tot, R.rkap) + ' ' + pill(st).replace('class="pill', 'style="vertical-align:5px;letter-spacing:0" class="pill') + '</div>', R.rkap > 0 ? (dev >= 0 ? 'Sisa ' : 'Lebih ') + fmtShort(Math.abs(dev)) + ' dari ' + fmtShort(R.rkap) : 'RKAP belum diisi di Pengaturan', meter(p, st[1] === 'good' ? '' : st[1])) +
+          kpi('Total realisasi', '', bigVal(R.s.tot), 'Rata-rata ' + fmtShort(R.s.tot / R.sd) + ' per bulan', spark(R.tot, R.sd, '#7c93aa')) + second +
           kpi('Jasa (Lumsum)', COLOR.jasa, bigVal(R.s.jasa), pctCell(R.s.jasa, R.s.tot) + ' dari total', spark(R.jasa, R.sd, COLOR.jasa)) +
           kpi('Spare Part', COLOR.part, bigVal(R.s.mat), pctCell(R.s.mat, R.s.tot) + ' dari total', spark(R.mat, R.sd, COLOR.part)) +
-          kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', 'Non Rutin ' + fmtShort(R.s.non), meter(pctN(R.s.rutin, R.s.rutin + R.s.non), 'good'));
-        monthlyChart('trend', 'chTrend', R, true);
-        byId('rkNotes').innerHTML = buildNotes(R).map(function (x) { return '<li><b>' + escapeHtml(x[0]) + '</b> ' + escapeHtml(x[1]) + '</li>'; }).join('') || '<li>Belum ada data.</li>';
+          kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', R.s.rutin + R.s.non > 0 ? 'Non Rutin ' + fmtShort(R.s.non) : 'Belum ada WO Tracking', meter(pctN(R.s.rutin, R.s.rutin + R.s.non), 'good'));
+        // RKAP hanya ada untuk seluruh terminal, jadi garisnya tidak ditampilkan saat satu area dipilih
+        byId('rkTrendTitle').textContent = one ? 'Realisasi bulanan ' + ar : 'Realisasi bulanan terhadap RKAP';
+        byId('rkTrendRkap').classList.toggle('hidden', one);
+        monthlyChart('trend', 'chTrend', R, !one);
+        byId('rkNotes').innerHTML = (one ? buildAreaNotes(R, A, ar) : buildNotes(R)).map(function (x) { return '<li><b>' + escapeHtml(x[0]) + '</b> ' + escapeHtml(x[1]) + '</li>'; }).join('') || '<li>Belum ada data.</li>';
 
-        var per = R.terminals.map(function (t) { var j = sumRange(R.mx.data[t].jasa, 1, R.sd), m = sumRange(R.mx.data[t].mat, 1, R.sd); return { t: t, j: j, m: m, v: j + m }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
-        var mx = per[0] && per[0].v || 1;
-        byId('rkTerminal').innerHTML = !per.length ? '<div class="empty">Belum ada biaya pada periode ini.</div>' : per.map(function (x) { return barRow(x.t, x.v, pctCell(x.v, R.s.tot), [[x.j / mx * 100, COLOR.jasa], [x.m / mx * 100, COLOR.part]], x.t); }).join('') +
-          '<div class="legend" style="margin-top:4px"><span><i class="dot" style="background:' + COLOR.jasa + '"></i>Jasa</span><span><i class="dot" style="background:' + COLOR.part + '"></i>Spare Part</span></div>';
+        if (!one) {
+          byId('rkTermTitle').textContent = 'Biaya per terminal'; byId('rkTermSub').textContent = 'Klik untuk melihat area';
+          var pv = per.filter(function (x) { return x.v > 0; }), mx = pv[0] && pv[0].v || 1;
+          byId('rkTerminal').innerHTML = !pv.length ? '<div class="empty">Belum ada biaya pada periode ini.</div>' : pv.map(function (x) { return barRow(x.t, x.v, pctCell(x.v, R.s.tot), [[x.j / mx * 100, COLOR.jasa], [x.m / mx * 100, COLOR.part]], x.t).replace('data-cabang=', 'data-rkarea='); }).join('') +
+            '<div class="legend" style="margin-top:4px"><span><i class="dot" style="background:' + COLOR.jasa + '"></i>Jasa</span><span><i class="dot" style="background:' + COLOR.part + '"></i>Spare Part</span></div>';
+        } else { // per Work Tipe untuk area terpilih
+          byId('rkTermTitle').textContent = 'Spare Part per Work Tipe'; byId('rkTermSub').textContent = ar;
+          var wt = {}; state.dataset.forEach(function (r) { var m = monthNameToNum(r.periode); if (r.area !== ar || m < 1 || m > R.sd) return; var k = r.workTipe && r.workTipe !== '-' ? r.workTipe : '-'; wt[k] = (wt[k] || 0) + (Number(r.biaya) || 0); });
+          var nm = {}; WORK_TYPES.forEach(function (w) { nm[w[0]] = w[0] + ' – ' + w[1]; }); nm['-'] = 'Belum ada Work Tipe';
+          var wl = Object.keys(wt).map(function (k) { return { k: k, v: wt[k] }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return (a.k === '-') - (b.k === '-') || b.v - a.v; }), wm = Math.max.apply(null, wl.map(function (x) { return x.v; }).concat(1));
+          byId('rkTerminal').innerHTML = !wl.length ? '<div class="empty">Belum ada data Spare Part pada periode ini.</div>' : wl.map(function (x) { return barRow(nm[x.k] || x.k, x.v, pctCell(x.v, R.s.mat), [[x.v / wm * 100, x.k === 'PM' ? COLOR.rutin : x.k === '-' ? COLOR.belum : COLOR.non]]); }).join('') +
+            '<div class="legend" style="margin-top:4px"><span><i class="dot" style="background:' + COLOR.rutin + '"></i>Rutin</span><span><i class="dot" style="background:' + COLOR.non + '"></i>Non Rutin</span><span><i class="dot" style="background:' + COLOR.belum + '"></i>Belum ada</span></div>';
+        }
         renderStatus('rkDonut', 'rkStatus', R);
         var ta = R.alat.slice(0, 8), am = ta[0] && ta[0].v || 1;
-        byId('rkAlat').innerHTML = ta.length ? ta.map(function (a) { return barRow(a.k + ', ' + a.area, a.v, pctCell(a.v, R.s.mat), [[a.v / am * 100, COLOR.part]]); }).join('') : '<div class="empty">Belum ada data Spare Part pada periode ini.</div>';
+        byId('rkAlat').innerHTML = ta.length ? ta.map(function (a) { return barRow(one ? a.k : a.k + ', ' + a.area, a.v, pctCell(a.v, R.s.mat), [[a.v / am * 100, COLOR.part]]); }).join('') : '<div class="empty">Belum ada data Spare Part pada periode ini.</div>';
 
-        var cells = {}, hi = 0, lo = Infinity;
-        R.terminals.forEach(function (t) { cells[t] = ALL_M.map(function (m) { var v = m <= R.sd ? R.mx.data[t].jasa[m] + R.mx.data[t].mat[m] : 0; if (v > 0) { hi = Math.max(hi, v); lo = Math.min(lo, v); } return v; }); });
-        byId('rkHeat').innerHTML = '<thead><tr><th>Terminal</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">S.d. ' + MONTHS[R.sd].slice(0, 3) + '</th></tr></thead><tbody>' +
-          R.terminals.map(function (t) { return '<tr><td>' + escapeHtml(t) + '</td>' + cells[t].map(function (v) {
-            if (!v) return '<td class="h off">–</td>';
-            var k = hi > lo ? (v - lo) / (hi - lo) : .5, mix = function (a, b) { return Math.round(a + (b - a) * k); };
-            return '<td class="h" title="Rp ' + fmtRp(v) + '" style="background:rgb(' + mix(230, 31) + ',' + mix(241, 95) + ',' + mix(250, 168) + ');color:' + (k > .74 ? '#fff' : '#14304d') + '">' + deciFmt(v / 1e6, 0) + '</td>';
-          }).join('') + '<td class="num sd">' + deciFmt(sumRange([0].concat(cells[t]), 1, 12) / 1e6, 0) + '</td></tr>'; }).join('') + '</tbody>';
+        var head = function (c1) { return '<thead><tr><th>' + c1 + '</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">S.d. ' + MONTHS[R.sd].slice(0, 3) + '</th></tr></thead>'; };
+        if (!one) {
+          byId('rkHeatTitle').textContent = 'Sebaran biaya per terminal dan bulan'; byId('rkHeatSub').textContent = 'Jasa + Spare Part, Rp juta. Warna lebih gelap = biaya lebih besar.';
+          var rows = R.terminals.map(function (t) { return [t, ALL_M.reduce(function (a, m) { a[m] = R.mx.data[t].jasa[m] + R.mx.data[t].mat[m]; return a; }, new Array(13).fill(0))]; }), cell = heatCells(rows, R.sd);
+          byId('rkHeat').innerHTML = head('Terminal') + '<tbody>' + rows.map(function (r) { return '<tr><td>' + escapeHtml(r[0]) + '</td>' + ALL_M.map(function (m) { return cell(r[1][m], m, 0); }).join('') + '<td class="num sd">' + deciFmt(sumRange(r[1], 1, R.sd) / 1e6, 0) + '</td></tr>'; }).join('') + '</tbody>';
+          byId('rkHeatMore').innerHTML = '';
+        } else { // per unit alat, diurutkan dari biaya terbesar
+          var us = R.units.filter(function (u) { return u.k && u.v > 0; }), show = state.rkHeatAll ? us : us.slice(0, HEAT_TOP), uc = heatCells(show.map(function (u) { return [u.k, u.a]; }), R.sd);
+          byId('rkHeatTitle').textContent = 'Sebaran Spare Part per alat dan bulan';
+          byId('rkHeatSub').textContent = ar + ', Rp juta, diurutkan dari biaya terbesar. Jasa (Lumsum) tidak dirinci per alat.';
+          byId('rkHeat').innerHTML = !us.length ? '<tbody><tr><td><div class="empty">Belum ada data Spare Part per alat pada periode ini.</div></td></tr></tbody>' :
+            head('Alat') + '<tbody>' + show.map(function (u, i) { return '<tr><td><span class="off" style="display:inline-block;width:24px">' + (i + 1) + '</span>' + escapeHtml(u.k) + ' <span class="sub">' + u.g + '</span></td>' + ALL_M.map(function (m) { return uc(u.a[m], m, 1); }).join('') + '<td class="num sd">' + deciFmt(u.v / 1e6, 1) + '</td></tr>'; }).join('') + '</tbody>';
+          byId('rkHeatMore').innerHTML = us.length > HEAT_TOP ? '<button type="button" class="btn sm" id="rkHeatToggle">' + (state.rkHeatAll ? 'Tampilkan ' + HEAT_TOP + ' teratas' : 'Tampilkan semua ' + us.length + ' alat') + '</button>' : '';
+        }
       }
 
       // ---------- RKAP ----------
@@ -2574,6 +2631,10 @@ window.IPC_CLOUD = {
         saveGroups({ utama: rd('grpUtama'), angkat: rd('grpAngkat') }, 'Kelompok alat disimpan dan diterapkan.');
       });
       on('btnResetGroups', 'click', function () { saveGroups(DEFAULT_GROUPS, 'Kelompok alat diisi nilai bawaan.'); });
+      on('rkArea', 'change', function () { state.rkArea = this.value; state.rkHeatAll = false; renderActive(); });
+      on('rkAreaAll', 'click', function () { state.rkArea = 'ALL'; renderActive(); });
+      on('rkTerminal', 'click', function (e) { var b = e.target.closest('[data-rkarea]'); if (b) { state.rkArea = b.dataset.rkarea; state.rkHeatAll = false; renderActive(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+      on('rkHeatMore', 'click', function (e) { if (e.target.closest('#rkHeatToggle')) { state.rkHeatAll = !state.rkHeatAll; renderRingkasan(); } });
       on('cabangSummary', 'keydown', function (e) { var r = e.target.closest('[data-cabang]'); if (r && e.key === 'Enter') openCabang(r.dataset.cabang); });
       document.querySelectorAll('.nav-btn').forEach(function (b) { on(b, 'click', function () { switchTab(b.dataset.tab); }); });
       on('btnOpenSidebar', 'click', openSidebar); on('sidebarOverlay', 'click', closeSidebar);
