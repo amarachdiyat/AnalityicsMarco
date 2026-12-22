@@ -131,6 +131,25 @@ window.IPC_CLOUD = {
     .meter { height: 8px; border-radius: 4px; background: #dfeaf4; overflow: hidden; }
     .meter i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
     .spl { display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; font-size: 12px; line-height: 1.5; } .spbar { display: flex; align-items: center; gap: 8px; } .spbar .meter { flex: 1; } .spbar span { font-size: 12px; font-weight: 600; color: #6a4fb5; } .spl i { width: 8px; height: 8px; border-radius: 2px; flex: none; } .spl b { font-weight: 600; color: var(--ink-2, #2d4a66); }
+    .nav-lock { margin-left: auto; width: 15px; height: 15px; opacity: .7; }
+    .pm-lock { max-width: 420px; margin: 40px auto; text-align: center; padding: 32px 28px; }
+    .pm-lock-ic { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 14px; background: var(--blue-wash); color: var(--blue); display: grid; place-items: center; } .pm-lock-ic .ic { width: 26px; height: 26px; }
+    .pm-lock h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+    .pm-pin { display: flex; flex-direction: column; gap: 10px; margin: 18px auto 6px; max-width: 260px; } .pm-pin .inp { text-align: center; font-size: 18px; letter-spacing: .35em; height: 44px; } .pm-pin .inp::placeholder { letter-spacing: normal; font-size: 14px; }
+    .pm-msg { min-height: 18px; color: var(--bad); font-size: 13px; } .pm-note { margin-top: 14px; font-size: 12px; }
+    .lnk { border: 0; background: none; color: var(--blue); font-size: 13px; cursor: pointer; padding: 4px; } .lnk:hover { text-decoration: underline; }
+    .pm-appr { background: #f2f7fc; border-color: #c9dcee; color: var(--ink-2); } .pm-appr .ic { width: 18px; height: 18px; color: var(--blue); flex: none; }
+    .btn.sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+    .pm-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; } .pm-bar .seg { height: 40px; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .pm-bar .seg button { padding: 0 14px; }
+    .pm-area { height: 40px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    .tab-panel .card.flush { margin-bottom: 14px; } .inp.pm-q { width: 240px; max-width: 100%; height: 34px; }
+    .pm-t td .pm-c { display: block; font-size: 11.5px; color: var(--ink-3); } .pm-t td b { font-weight: 600; }
+    .pm-chips { margin-bottom: 14px; } .pm-chips .chip b { font-weight: 600; margin-left: 4px; } .pm-chips .chip .dot { margin-right: 4px; }
+    .pm-ctl { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center; margin-bottom: 14px; }
+    .pm-pct { display: flex; align-items: center; gap: 6px; } .pm-pct .inp { width: 90px; }
+    .pm-ck { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .pm-ck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--blue); }
+    .tb td.pm-low { background: #fdf1dd; color: #8a5a10; font-weight: 600; }
+    .pm-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; } .pm-steps b { color: var(--ink); }
     .meter.split { display: flex; gap: 2px; background: none; } .meter.split i { background: var(--part); flex: 0 1 auto; min-width: 0; } .meter.split i.sj { background: #8b6fd0; }
     .meter i.warn { background: #d98a1c; } .meter i.bad { background: #c8443a; } .meter i.good { background: var(--rutin); }
     .spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
@@ -312,6 +331,7 @@ window.IPC_CLOUD = {
       <button type="button" class="nav-btn" data-tab="upload"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.500 8.500M12 4l4.500 4.500M4 16v4h16v-4"/></svg>Unggah &amp; Proses</button>
       <button type="button" class="nav-btn" data-tab="review"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Perlu Review<span id="sidebarReviewBadge" class="cnt">0</span></button>
       <button type="button" class="nav-btn" data-tab="settings"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Pengaturan</button>
+      <button type="button" class="nav-btn" data-tab="pm"><svg class="ic" viewBox="0 0 24 24"><path d="M14.700 6.300a4 4 0 00-5.400 5.400L4 17l3 3 5.300-5.300a4 4 0 005.400-5.400l-2.600 2.600-2.400-.6-.6-2.400z"/></svg>PM<svg id="pmNavLock" class="ic nav-lock" viewBox="0 0 24 24" aria-label="terkunci"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button>
     </nav>
     <div id="cloudBox" class="cbox hidden"><div><i id="cloudDot" class="cdot"></i><span id="cloudText"></span></div><small id="cloudWho"></small><button type="button" id="cloudOut">Keluar</button></div>
     <div class="side-foot"><button id="btnLoadDemo" type="button">Muat data demo</button></div>
@@ -487,6 +507,8 @@ window.IPC_CLOUD = {
     </section>
 
     <!-- ===== PENGATURAN ===== -->
+    <section id="tab-pm" class="tab-panel hidden"><div id="pmBody"></div></section>
+
     <section id="tab-settings" class="tab-panel hidden">
       <div class="card flush" style="margin-bottom:14px">
         <div class="card-h" style="align-items:center"><div><h2>Jasa (Lumsum) per cabang dan bulan</h2><p>Dalam Rupiah penuh.</p></div>
@@ -1260,7 +1282,8 @@ window.IPC_CLOUD = {
         cabang: ['Laporan Biaya per Cabang', 'report'],
         upload: ['Unggah & Proses Data', 'Muat file SIGAP, lalu periksa kualitas datanya sebelum membaca laporan.'],
         review: ['Perlu Review', 'Lengkapi langsung di tabel. Setiap perubahan memperbarui semua laporan.'],
-        settings: ['Pengaturan', 'Nilai Jasa (Lumsum), target RKAP, dan kata kunci klasifikasi.']
+        settings: ['Pengaturan', 'Nilai Jasa (Lumsum), target RKAP, dan kata kunci klasifikasi.'],
+        pm: ['Preventive Maintenance (PM)', 'Pendekatan jumlah PM, biaya sekali PM, consumable, dan perkiraan tahun depan.']
       };
 
       function deciFmt(n, d) { return n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -1811,7 +1834,7 @@ window.IPC_CLOUD = {
       function renderGroupSettings() { byId('grpUtama').value = state.groups.utama.join(', '); byId('grpAngkat').value = state.groups.angkat.join(', '); }
 
       // ---------- Kerangka halaman ----------
-      var RENDER = { ringkasan: renderRingkasan, analisa: function () { renderAnalisa(); renderJustBox(); }, rekap: renderRekap, cabang: renderCabang, upload: function () {}, review: renderReviewTable, settings: function () {} };
+      var RENDER = { ringkasan: renderRingkasan, analisa: function () { renderAnalisa(); renderJustBox(); }, rekap: renderRekap, cabang: renderCabang, upload: function () {}, review: renderReviewTable, settings: function () {}, pm: renderPm };
       function renderFrame() {
         var pg = PAGES[state.tab], isRep = pg[1] === 'report', sd = computeMatrix();
         byId('pageTitle').textContent = pg[0];
@@ -2389,6 +2412,445 @@ window.IPC_CLOUD = {
         var wd = D.done(); wd['!autofilter'] = { ref: 'A4:J' + last };
         XLSX.utils.book_append_sheet(wb, wd, 'DATA_NONRUTIN'); panes.push([4, 0]);
       }
+      // =====================================================================
+      // MENU PM: pendekatan frekuensi & biaya Preventive Maintenance untuk forecast.
+      // Sumber: WO Tracking (jenis & tanggal PM) + NON_KHS (harga, lewat No WO).
+      // Menu dikunci PIN agar tidak terbuka tanpa sengaja (bukan pengaman data).
+      // =====================================================================
+      var PM_PIN_KEY = 'ipc_tpk_pm_pin', PM_OPT_KEY = 'ipc_tpk_pm_opt', PM_OPEN_KEY = 'ipc_tpk_pm_open';
+      state.pm = { area: 'ALL', view: 'alat', cat: 'ALL', q: '', all: false, cache: null, sig: '' };
+      var PM_CATS = ['Ban', 'Oli', 'Grease', 'Filter', 'Coolant', 'Aki'];
+      var PM_CAT_COLOR = { Ban: '#4a637d', Oli: '#1f5fa8', Grease: '#e0992b', Filter: '#2f9e7e', Coolant: '#5aa9d6', Aki: '#8b6fd0' };
+
+      function pmOpt() {
+        var d = { infl: 5, pm5: false, normal: false };
+        try { return Object.assign(d, JSON.parse(localStorage.getItem(PM_OPT_KEY)) || {}); } catch (e) { return d; }
+      }
+      function pmSaveOpt(o) { try { localStorage.setItem(PM_OPT_KEY, JSON.stringify(o)); } catch (e) {} }
+
+      // ---------- PIN ----------
+      function pmHash(salt, pin) {
+        var h = 2166136261, s = salt + '|' + pin;
+        for (var k = 0; k < 2000; k++) for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) + k; h = Math.imul(h, 16777619) >>> 0; }
+        return h.toString(36);
+      }
+      function pmPin() { try { return JSON.parse(localStorage.getItem(PM_PIN_KEY)); } catch (e) { return null; } }
+      function pmIsOpen() { try { return sessionStorage.getItem(PM_OPEN_KEY) === '1'; } catch (e) { return !!state.pm.openMem; } }
+      function pmSetOpen(v) { state.pm.openMem = v; try { if (v) sessionStorage.setItem(PM_OPEN_KEY, '1'); else sessionStorage.removeItem(PM_OPEN_KEY); } catch (e) {} pmNavLock(); }
+      function pmNavLock() { var b = byId('pmNavLock'); if (b) b.classList.toggle('hidden', pmIsOpen()); }
+
+      function pmLockScreen() {
+        var has = !!pmPin();
+        return '<div class="card pm-lock"><div class="pm-lock-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>' +
+          '<h2>' + (has ? 'Menu PM terkunci' : 'Buat PIN untuk menu PM') + '</h2>' +
+          '<p class="sub">' + (has ? 'Masukkan PIN untuk membuka.' : 'PIN 4–6 angka. PIN hanya tersimpan di browser ini.') + '</p>' +
+          '<form id="pmPinForm" class="pm-pin" autocomplete="off">' +
+          '<input id="pmPin1" class="inp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN" />' +
+          (has ? '' : '<input id="pmPin2" class="inp" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" aria-label="Ulangi PIN" />') +
+          '<button type="submit" class="btn pri">' + (has ? 'Buka' : 'Simpan PIN & buka') + '</button></form>' +
+          '<p id="pmPinMsg" class="pm-msg"></p>' +
+          (has ? '<button id="pmForgot" type="button" class="lnk">Lupa PIN?</button>' : '') +
+          '<p class="sub pm-note">Kunci ini mencegah menu terbuka tanpa sengaja, bukan pengaman data.</p></div>';
+      }
+      function pmBindLock() {
+        on('pmPinForm', 'submit', function (e) {
+          e.preventDefault();
+          var p1 = byId('pmPin1').value.trim(), p2 = byId('pmPin2') ? byId('pmPin2').value.trim() : null, cur = pmPin(), msg = byId('pmPinMsg');
+          if (!/^\d{4,6}$/.test(p1)) { msg.textContent = 'PIN harus 4–6 angka.'; return; }
+          if (!cur) {
+            if (p1 !== p2) { msg.textContent = 'Kedua PIN belum sama.'; return; }
+            var salt = Math.random().toString(36).slice(2, 10);
+            try { localStorage.setItem(PM_PIN_KEY, JSON.stringify({ s: salt, h: pmHash(salt, p1) })); } catch (er) {}
+            pmSetOpen(true); showToast('PIN tersimpan. Menu PM terbuka.', 'success'); renderPm(); return;
+          }
+          if (pmHash(cur.s, p1) !== cur.h) { msg.textContent = 'PIN salah.'; byId('pmPin1').value = ''; byId('pmPin1').focus(); return; }
+          pmSetOpen(true); renderPm();
+        });
+        on('pmForgot', 'click', function () {
+          if (!confirm('Hapus PIN lama dan buat PIN baru?')) return;
+          try { localStorage.removeItem(PM_PIN_KEY); } catch (e) {}
+          renderPm();
+        });
+        setTimeout(function () { var i = byId('pmPin1'); if (i) i.focus(); }, 30);
+      }
+
+      // ---------- Klasifikasi ----------
+      // Jenis/interval PM dibaca dari kolom Description WO Tracking.
+      function pmInterval(desc) {
+        var d = String(desc || '').toUpperCase().replace(/\s+/g, ' ');
+        if (/DAILY|HARIAN/.test(d)) return { k: 'D', lab: 'Inspeksi harian', o: -3 };
+        var h = d.match(/(?:^|[^0-9])(\d{3,5}) ?(?:JAM|H(?![A-Z])|HRS?\b|HOURS?\b)/);
+        if (h) { var n = parseInt(h[1], 10); if (n >= 100 && n <= 20000) return { k: 'H' + n, lab: deciFmt(n, 0) + ' jam', o: n, h: n }; }
+        var m = d.match(/(?:^|[ \-(])(\d{1,2}) ?(?:M|MONTHS?|BULAN)(?![A-Z0-9])/);
+        if (m) { var b = parseInt(m[1], 10); if (b >= 1 && b <= 12) return { k: 'M' + b, lab: b + ' bulan', o: 100000 + b }; }
+        if (/MONTHLY|MONTLY|BULANAN/.test(d)) return { k: 'M1', lab: '1 bulan', o: 100001 };
+        if (/WEEKLY|MINGGUAN/.test(d)) return { k: 'W', lab: 'Mingguan', o: -2 };
+        if (/GREAS|GEMUK|PELUMASAN/.test(d)) return { k: 'G', lab: 'Greasing', o: 200000 };
+        return { k: 'L', lab: 'PM lain (inspeksi, cleaning)', o: 300000 };
+      }
+      function pmLabel(desc) { var m = String(desc || '').toUpperCase().match(/\bPM ?-?([0-6])\b/); return m ? 'PM' + m[1] : ''; }
+      function pmIsPm5(iv) { return iv.h >= 5000; }
+      function pmJenis(code, nama) {
+        var t = String(code || '').toUpperCase().split(/[^A-Z0-9]+/).filter(function (x) { return /^[A-Z]{2,5}$/.test(x) && ['IPC', 'NO', 'TPK'].indexOf(x) === -1; });
+        if (t.length) return t[t.length - 1];
+        return String(nama || '').trim().split(/\s+/)[0].toUpperCase() || '-';
+      }
+      function pmCat(mat) {
+        var s = String(mat || '').toUpperCase();
+        if (!s || s.indexOf('JASA') === 0) return '';
+        if (/\bBAN\b|TYRE|TIRE|VULKANISIR/.test(s)) return 'Ban';
+        if (/DEGREAS/.test(s)) return '';
+        if (/GREASE|GEMUK/.test(s)) return 'Grease';
+        if (/FILTER|SEPARATOR|AIR CLEANER|ELEMENT|RACOR|STRAINER/.test(s)) return 'Filter';
+        if (/COOLANT/.test(s)) return 'Coolant';
+        if (/(\bOIL\b|\bOLI\b|\bATF\b|LUBRICANT|MEDITRAN|TURALIK|RORED|FASTRON|DEXTRON)/.test(s) && !/SEAL|PUMP|COOLER|HOSE|GAUGE|PIPE|TANK|SENSOR|LEVEL|CAP\b/.test(s)) return 'Oli';
+        if (/ACCU|\bAKI\b/.test(s)) return 'Aki';
+        return '';
+      }
+      function pmTipe(mat) {
+        var p = String(mat || '').toUpperCase().split(';').map(function (x) { return x.trim(); }).filter(function (x) { return x && x !== '-' && x !== '0'; });
+        if (p.length >= 3) return { t: p.slice(1).join(' '), b: p[0] };
+        if (p.length === 2) return { t: p.join(' '), b: '' };
+        return { t: p[0] || '-', b: '' };
+      }
+      function pmMedian(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; }
+      function pmDate(s) { var m = String(s || '').match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/); return m ? { d: +m[1], m: +m[2], y: +m[3] } : null; }
+
+      // ---------- Olah data ----------
+      function pmSig() {
+        var t = 0, j = 0;
+        state.dataset.forEach(function (r) { t += Number(r.biaya) || 0; if (r.jasaMat === 'JASA') j++; });
+        return state.woFiles.map(function (f) { return f.name + ':' + f.rows.length; }).join('|') + '#' + state.dataset.length + '#' + t + '#' + j;
+      }
+      function pmData() {
+        var sig = pmSig();
+        if (state.pm.cache && state.pm.sig === sig) return state.pm.cache;
+        var wo = {}, years = {}, vol = {}, maxD = {}, skipped = 0;
+        state.woFiles.forEach(function (f) {
+          var rows = f.rows || [], h = findHeaderRow(rows), H = (rows[h] || []).map(function (c) { return String(c || '').trim().toUpperCase(); });
+          var ix = function (l) { for (var i = 0; i < l.length; i++) { var p = H.indexOf(l[i]); if (p !== -1) return p; } return -1; };
+          var iWo = ix(['NO WORK ORDER', 'NO WO']), iT = ix(['WORK TYPE', 'WORK TIPE']), iS = ix(['SITE', 'AREA']), iD = ix(['TANGGAL']),
+            iA = ix(['CODE ALAT', 'KODE ALAT']), iN = ix(['NAMA ALAT']), iDs = ix(['DESCRIPTION', 'DESKRIPSI']), iM = ix(['MATERIAL']), iSt = ix(['STATUS']);
+          if (iWo === -1 || iT === -1) return;
+          var fa = knownArea(f.name), v = function (r, i) { return i === -1 ? '' : String(r[i] === null || r[i] === undefined ? '' : r[i]).trim(); };
+          for (var r = h + 1; r < rows.length; r++) {
+            var row = rows[r]; if (!row) continue;
+            var key = normalizeWoKey(v(row, iWo)); if (!key) continue;
+            if (/^(VOID|REJECTED|CANCEL)/i.test(v(row, iSt))) { skipped++; continue; }
+            var o = wo[key];
+            if (!o) {
+              var site = v(row, iS), area = knownArea(site) || fa || normalizeArea(site) || '-', dt = pmDate(v(row, iD));
+              o = wo[key] = { no: v(row, iWo), a: area, alat: v(row, iA), nama: v(row, iN), tgl: v(row, iD), dt: dt, wt: normalizeWorkType(v(row, iT)), ds: v(row, iDs), mats: 0 };
+              if (dt) {
+                years[dt.y] = (years[dt.y] || 0) + 1;
+                (vol[area] = vol[area] || {})[dt.y * 100 + dt.m] = ((vol[area] || {})[dt.y * 100 + dt.m] || 0) + 1;
+                var dn = dt.y * 10000 + dt.m * 100 + dt.d; if (!maxD[area] || dn > maxD[area]) maxD[area] = dn;
+              }
+            }
+            var mt = v(row, iM); if (mt && mt !== '-') o.mats++;
+          }
+        });
+        var yr = +Object.keys(years).sort(function (a, b) { return years[b] - years[a]; })[0] || dataYear();
+
+        // Biaya NON_KHS per nomor WO
+        var nk = {}, nkMon = {};
+        state.dataset.forEach(function (r) {
+          var k = normalizeWoKey(r.noWo), m = monthNameToNum(r.periode);
+          if (m > 0) (nkMon[r.area] = nkMon[r.area] || {})[m] = 1;
+          if (!k) return;
+          var x = nk[k] || (nk[k] = { v: 0, j: 0 }); x.v += Number(r.biaya) || 0; if (r.jasaMat === 'JASA') x.j += Number(r.biaya) || 0;
+        });
+
+        // Bulan cakupan WO per terminal (bulan terakhir dihitung sebagian sesuai tanggal terakhir)
+        var cov = {};
+        Object.keys(vol).forEach(function (a) {
+          var mv = [], last = maxD[a] || 0, lm = Math.floor(last / 100) % 100, ld = last % 100;
+          for (var m = 1; m <= 12; m++) mv.push(vol[a][yr * 100 + m] || 0);
+          var nz = mv.filter(function (x) { return x > 0; }), med = pmMedian(nz), low = [], full = 0, normal = 0;
+          mv.forEach(function (x, i) {
+            if (!x) return;
+            var frac = (i + 1 === lm && Math.floor(last / 10000) === yr) ? Math.min(1, ld / new Date(yr, i + 1, 0).getDate()) : 1;
+            full += frac;
+            if (x < med * 0.6 * frac) low.push(i + 1); else normal += frac;
+          });
+          cov[a] = { mv: mv, months: full, normalMonths: normal, low: low, last: last };
+        });
+
+        // Kunjungan PM = alat + tanggal + jenis interval (beberapa WO di hari yang sama digabung)
+        var ev = {}, units = {}, ivs = {};
+        Object.keys(wo).forEach(function (k) {
+          var o = wo[k]; if (o.wt !== 'PM' || !o.dt || o.dt.y !== yr) return;
+          var iv = pmInterval(o.ds), ak = o.a + '|' + String(o.alat || '-').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          var u = units[ak] || (units[ak] = { a: o.a, alat: o.alat || '-', nama: o.nama, jenis: pmJenis(o.alat, o.nama), daily: 0, dailyV: 0, iv: {}, cons: {}, consT: 0 });
+          if (iv.k === 'D') { u.daily++; if (nk[k]) u.dailyV += nk[k].v; return; }
+          ivs[iv.k] = ivs[iv.k] || { k: iv.k, lab: iv.lab, o: iv.o, h: iv.h, labels: {} };
+          var lb = pmLabel(o.ds); if (lb) ivs[iv.k].labels[lb] = (ivs[iv.k].labels[lb] || 0) + 1;
+          var ek = ak + '|' + o.tgl + '|' + iv.k, e = ev[ek];
+          if (!e) e = ev[ek] = { u: u, a: o.a, iv: iv.k, m: o.dt.m, d: o.tgl, wos: [], ds: [], v: 0, j: 0, mats: 0, priced: false };
+          e.wos.push(o.no); if (e.ds.indexOf(o.ds) === -1) e.ds.push(o.ds); e.mats += o.mats;
+          if (nk[k]) { e.v += nk[k].v; e.j += nk[k].j; e.priced = true; }
+        });
+        var evs = Object.keys(ev).map(function (k) { return ev[k]; });
+        evs.forEach(function (e) {
+          var c = e.u.iv[e.iv] || (e.u.iv[e.iv] = { n: 0, costs: [], v: 0, m: {} });
+          c.n++; c.v += e.v; if (e.v > 0) c.costs.push(e.v); c.m[e.m] = (c.m[e.m] || 0) + 1;
+        });
+
+        // Consumable dari NON_KHS (semua Work Type: ban umumnya tercatat di BD/CM, bukan PM)
+        var cons = [];
+        state.dataset.forEach(function (r) {
+          if (r.jasaMat === 'JASA') return;
+          var c = pmCat(r.material); if (!c) return;
+          var w = wo[normalizeWoKey(r.noWo)], alat = (w && w.alat) || r.kodeAlat || '-', a = r.area;
+          var ak = a + '|' + String(alat).toUpperCase().replace(/[^A-Z0-9]/g, ''), tp = pmTipe(r.material);
+          var u = units[ak] || (units[ak] = { a: a, alat: alat, nama: w ? w.nama : '', jenis: pmJenis(alat, w ? w.nama : ''), daily: 0, dailyV: 0, iv: {}, cons: {}, consT: 0 });
+          var v = Number(r.biaya) || 0; u.cons[c] = (u.cons[c] || 0) + v; u.consT += v;
+          cons.push({ a: a, u: u, c: c, t: tp.t, b: tp.b, q: Number(r.qty) || 0, s: String(r.satuan || '').toUpperCase(), v: v, m: monthNameToNum(r.periode), wt: r.workTipe || '-' });
+        });
+
+        // Kecocokan harga: kunjungan PM yang memakai material di WO Tracking, apakah ada di NON_KHS
+        var match = {};
+        evs.forEach(function (e) { if (!e.mats) return; var x = match[e.a] || (match[e.a] = { n: 0, ok: 0 }); x.n++; if (e.priced) x.ok++; });
+
+        var R = { yr: yr, wo: wo, evs: evs, units: Object.keys(units).map(function (k) { return units[k]; }), ivs: Object.keys(ivs).map(function (k) { return ivs[k]; }).sort(function (a, b) { return a.o - b.o; }),
+          cons: cons, cov: cov, nkMon: nkMon, match: match, skipped: skipped, hasWo: state.woFiles.length > 0, hasNk: state.dataset.length > 0 };
+        state.pm.cache = R; state.pm.sig = sig;
+        return R;
+      }
+
+      // Forecast per alat: frekuensi setahun x median biaya per PM (+ consumable di luar PM)
+      function pmForecast(D, opt) {
+        var byType = {};
+        D.units.forEach(function (u) { Object.keys(u.iv).forEach(function (k) { var t = u.jenis + '|' + k, o = byType[t] || (byType[t] = { c: [], n: 0 }); o.c.push.apply(o.c, u.iv[k].costs); o.n += u.iv[k].n; }); });
+        var f = 1 + (Number(opt.infl) || 0) / 100, rows = [];
+        D.units.forEach(function (u) { u._out = 0; }); D.cons.forEach(function (x) { if (x.wt !== 'PM') x.u._out += x.v; });
+        D.units.forEach(function (u) {
+          var cv = D.cov[u.a], months = cv ? (opt.normal && cv.normalMonths > 0 ? cv.normalMonths : cv.months) : 0, pm = 0, pmN = 0, thin = 0, actPm = 0;
+          D.ivs.forEach(function (iv) {
+            var c = u.iv[iv.k]; if (!c || (!opt.pm5 && pmIsPm5(iv))) return;
+            var n = c.n; if (opt.normal && cv) { n = 0; Object.keys(c.m).forEach(function (m) { if (cv.low.indexOf(+m) === -1) n += c.m[m]; }); }
+            // Biaya per kunjungan = median kunjungan berbiaya x porsi kunjungan yang berbiaya (inspeksi tanpa material bernilai 0)
+            var fr = months > 0 ? n * 12 / months : 0, med = c.costs.length ? pmMedian(c.costs) * c.costs.length / c.n : 0;
+            if (!c.costs.length) { var bt = byType[u.jenis + '|' + iv.k]; if (bt && bt.c.length) { med = pmMedian(bt.c) * bt.c.length / bt.n; if (fr > 0) thin++; } }
+            pm += fr * med; pmN += fr; actPm += c.v;
+          });
+          var nm = Object.keys(D.nkMon[u.a] || {}).length, out = u._out;
+          if (nm) { pm += u.dailyV * 12 / nm; actPm += u.dailyV; }
+          var outY = nm ? out * 12 / nm : 0;
+          if (!pm && !outY && !u.daily && !Object.keys(u.iv).length) return;
+          rows.push({ u: u, freq: pmN, pm: pm * f, cons: outY * f, tot: (pm + outY) * f, thin: thin, act: (nm ? actPm * 12 / nm : 0) + outY });
+        });
+        return rows;
+      }
+
+      // ---------- Tampilan ----------
+      function pmAreaOk(a) { return state.pm.area === 'ALL' || a === state.pm.area; }
+      function pmJt(v) { var n = Math.round(Number(v) || 0); return n ? deciFmt(n / 1e6, 1) : '–'; }
+      function renderPm() {
+        var el = byId('pmBody'); pmNavLock();
+        if (!pmIsOpen()) { el.innerHTML = pmLockScreen(); pmBindLock(); return; }
+        if (!state.woFiles.length) { el.innerHTML = pmHead() + '<div class="card"><p class="empty">Unggah WO Tracking (dan NON_KHS untuk harga) di menu Unggah &amp; Proses.</p></div>'; pmBindHead(); return; }
+        var D = pmData(), opt = pmOpt(), v = state.pm.view;
+        var areas = {}; D.units.forEach(function (u) { areas[u.a] = 1; });
+        var body = v === 'cons' ? pmViewCons(D) : v === 'fc' ? pmViewFc(D, opt) : v === 'met' ? pmViewMet(D, opt) : pmViewAlat(D, opt);
+        el.innerHTML = pmHead(Object.keys(areas).sort()) + pmKpis(D, opt) + body;
+        pmBindHead(); pmBindView();
+      }
+      function pmHead(areas) {
+        var tabs = [['alat', 'PM per alat'], ['cons', 'Consumable'], ['fc', 'Forecast ' + ((state.pm.cache ? state.pm.cache.yr : dataYear()) + 1)], ['met', 'Cara hitung & kualitas data']];
+        return '<div class="notice pm-appr"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span><b>Angka di menu ini adalah pendekatan.</b> Jumlah dan jenis PM dibaca dari WO Tracking, harga dari NON_KHS melalui No WO. Rincian cara hitung ada di tab <b>Cara hitung &amp; kualitas data</b>.</span>' +
+          '<button id="pmLock" type="button" class="btn sm"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Kunci menu</button></div>' +
+          '<div class="pm-bar"><div class="seg">' + tabs.map(function (t) { return '<button type="button" data-pmv="' + t[0] + '" class="' + (state.pm.view === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+          (areas ? '<label class="tsel pm-area"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><select id="pmArea" aria-label="Terminal"><option value="ALL">Semua Terminal</option>' +
+            areas.map(function (a) { return '<option' + (a === state.pm.area ? ' selected' : '') + '>' + escapeHtml(a) + '</option>'; }).join('') + '</select></label>' : '') + '</div>';
+      }
+      function pmKpis(D, opt) {
+        var evs = D.evs.filter(function (e) { return pmAreaOk(e.a) && (opt.pm5 || !pmIsPm5(pmIvOf(D, e.iv))); }), daily = 0, cost = 0, costs = [], mt = 0, ok = 0, units = {};
+        evs.forEach(function (e) { cost += e.v; if (e.v > 0) costs.push(e.v); if (e.mats) { mt++; if (e.priced) ok++; } units[e.u.a + e.u.alat] = 1; });
+        D.units.forEach(function (u) { if (pmAreaOk(u.a)) daily += u.daily; });
+        var cons = 0; D.cons.forEach(function (x) { if (pmAreaOk(x.a)) cons += x.v; });
+        return '<div class="kpis">' +
+          kpi('Kunjungan PM', '', '<div class="v">' + deciFmt(evs.length, 0) + '</div>', deciFmt(Object.keys(units).length, 0) + ' alat, di luar inspeksi harian') +
+          kpi('Inspeksi harian', '', '<div class="v">' + deciFmt(daily, 0) + '</div>', 'Dicatat terpisah, tidak dihitung sebagai PM') +
+          kpi('Biaya PM (NON_KHS)', COLOR.part, bigVal(cost), 'Median ' + fmtShort(pmMedian(costs)) + ' per kunjungan') +
+          kpi('Consumable', COLOR.non, bigVal(cons), 'Ban, oli, grease, filter, coolant, aki') +
+          kpi('Kecocokan harga', COLOR.rutin, '<div class="v">' + (mt ? pctCell(ok, mt) : '–') + '</div>', mt ? deciFmt(ok, 0) + ' dari ' + deciFmt(mt, 0) + ' PM bermaterial ada di NON_KHS' : 'Belum ada PM bermaterial', meter(pctN(ok, mt), pctN(ok, mt) >= 90 ? 'good' : 'warn')) + '</div>';
+      }
+      function pmIvOf(D, k) { for (var i = 0; i < D.ivs.length; i++) if (D.ivs[i].k === k) return D.ivs[i]; return {}; }
+
+      function pmViewAlat(D, opt) {
+        var ivs = D.ivs.filter(function (iv) { return opt.pm5 || !pmIsPm5(iv); });
+        var sum = ivs.map(function (iv) {
+          var n = 0, al = 0, c = [], v = 0;
+          D.units.forEach(function (u) { var x = u.iv[iv.k]; if (!x || !pmAreaOk(u.a)) return; n += x.n; al++; v += x.v; c.push.apply(c, x.costs); });
+          return { iv: iv, n: n, al: al, med: pmMedian(c), nc: c.length, v: v };
+        }).filter(function (s) { return s.n > 0; });
+        var lbl = function (iv) { var l = Object.keys(iv.labels).sort(function (a, b) { return iv.labels[b] - iv.labels[a]; }); return l.length ? l.join(', ') : '–'; };
+        var t1 = '<div class="card flush"><div class="card-h"><div><h2>Jenis PM berdasarkan interval</h2><p>Interval jam atau bulan dibaca dari deskripsi WO. Label PM yang tertulis di WO ditampilkan sebagai pembanding.</p></div><p class="unit-note">Biaya dalam Rp juta</p></div>' +
+          '<div class="scroll"><table class="tb"><thead><tr><th>Interval</th><th>Label PM yang tertulis</th><th class="num">Kunjungan</th><th class="num">Alat</th><th class="num">Median per PM</th><th class="num">Kunjungan berbiaya</th><th class="num">Total biaya</th></tr></thead><tbody>' +
+          sum.map(function (s) { return '<tr><td>' + escapeHtml(s.iv.lab) + '</td><td>' + lbl(s.iv) + '</td><td class="num">' + deciFmt(s.n, 0) + '</td><td class="num">' + s.al + '</td><td class="num">' + pmJt(s.med) + '</td><td class="num">' + s.nc + '</td><td class="num">' + pmJt(s.v) + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' + (opt.pm5 ? '' : '<p class="foot">Service ≥ 5.000 jam dianggap PM 5 / overhaul dan tidak dihitung. Ubah di tab Forecast.</p>') + '</div>';
+        var q = state.pm.q.toUpperCase();
+        var us = D.units.filter(function (u) { return pmAreaOk(u.a) && (u.daily || Object.keys(u.iv).length) && (!q || (u.alat + ' ' + u.nama + ' ' + u.jenis).toUpperCase().indexOf(q) !== -1); });
+        us.forEach(function (u) { u._n = 0; u._v = 0; ivs.forEach(function (iv) { var x = u.iv[iv.k]; if (x) { u._n += x.n; u._v += x.v; } }); });
+        us.sort(function (a, b) { return b._v - a._v || b._n - a._n || a.alat.localeCompare(b.alat); });
+        var totN = sum.reduce(function (t, x) { return t + x.n; }, 0), big = sum.filter(function (x) { return x.n >= totN * 0.03; }).slice(0, 9), rest = sum.filter(function (x) { return big.indexOf(x) === -1; });
+        var cols = big.map(function (x) { return x.iv; }), restK = rest.map(function (x) { return x.iv.k; }), lim = state.pm.all ? us.length : 40;
+        var restCell = function (u) { var n = 0; restK.forEach(function (k) { if (u.iv[k]) n += u.iv[k].n; }); return n ? '<td class="num"><b>' + n + '×</b></td>' : '<td class="num off">–</td>'; };
+        var t2 = '<div class="card flush"><div class="card-h"><div><h2>Jumlah dan biaya PM per alat</h2><p>Setiap sel: jumlah kunjungan dan median biaya sekali PM (Rp juta). Satu kunjungan = satu alat, satu tanggal, satu jenis interval. Interval yang jarang digabung di kolom Interval lain (rinciannya ada di Excel).</p></div>' +
+          '<input id="pmQ" class="inp pm-q" type="search" placeholder="Cari kode alat" value="' + escapeHtml(state.pm.q) + '" /></div>' +
+          '<div class="scroll"><table class="tb pm-t"><thead><tr><th>No</th><th>Terminal</th><th>Kode alat</th><th>Jenis</th>' + cols.map(function (iv) { return '<th class="num">' + escapeHtml(iv.lab) + '</th>'; }).join('') + (restK.length ? '<th class="num" title="' + escapeHtml(rest.map(function (x) { return x.iv.lab; }).join(', ')) + '">Interval lain</th>' : '') +
+          '<th class="num">Total PM</th><th class="num">Total biaya PM</th><th class="num">Inspeksi harian</th></tr></thead><tbody>' +
+          us.slice(0, lim).map(function (u, i) {
+            return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(u.a) + '</td><td title="' + escapeHtml(u.nama) + '"><b>' + escapeHtml(u.alat) + '</b></td><td>' + escapeHtml(u.jenis) + '</td>' +
+              cols.map(function (iv) { var x = u.iv[iv.k]; return x ? '<td class="num"><b>' + x.n + '×</b><span class="pm-c">' + (x.costs.length ? pmJt(pmMedian(x.costs)) : '–') + '</span></td>' : '<td class="num off">–</td>'; }).join('') + (restK.length ? restCell(u) : '') +
+              '<td class="num"><b>' + u._n + '</b></td><td class="num">' + pmJt(u._v) + '</td><td class="num">' + (u.daily || '–') + '</td></tr>';
+          }).join('') + (us.length ? '' : '<tr><td colspan="' + (cols.length + 8) + '" class="empty">Tidak ada alat.</td></tr>') + '</tbody></table></div>' +
+          (us.length > 40 ? '<div class="foot"><button id="pmAll" type="button" class="lnk">' + (state.pm.all ? 'Tampilkan 40 teratas' : 'Tampilkan semua ' + us.length + ' alat') + '</button></div>' : '') + '</div>';
+        return t1 + t2;
+      }
+
+      function pmViewCons(D) {
+        var cs = D.cons.filter(function (x) { return pmAreaOk(x.a); }), cat = state.pm.cat, tot = {};
+        cs.forEach(function (x) { tot[x.c] = (tot[x.c] || 0) + x.v; });
+        var chips = '<div class="chips pm-chips">' + ['ALL'].concat(PM_CATS).map(function (c) {
+          var v = c === 'ALL' ? cs.reduce(function (s, x) { return s + x.v; }, 0) : tot[c] || 0;
+          return '<button type="button" class="chip' + (cat === c ? ' on' : '') + '" data-pmc="' + c + '">' + (c === 'ALL' ? 'Semua' : '<i class="dot" style="background:' + PM_CAT_COLOR[c] + '"></i>' + c) + ' <b>' + fmtShort(v) + '</b></button>';
+        }).join('') + '</div>';
+        var sel = cs.filter(function (x) { return cat === 'ALL' || x.c === cat; }), g = {};
+        sel.forEach(function (x) {
+          var k = x.c + '|' + x.t, o = g[k] || (g[k] = { c: x.c, t: x.t, b: {}, q: 0, s: {}, v: 0, al: {}, pm: 0, lm: 0, lq: 0, lv: 0 });
+          o.q += x.q; o.v += x.v; if (x.s) o.s[x.s.replace(/\/+$/, '')] = 1; if (x.b) o.b[x.b] = 1; o.al[x.u.a + x.u.alat] = 1; if (x.wt === 'PM') o.pm += x.v;
+          if (x.m > o.lm) { o.lm = x.m; o.lq = 0; o.lv = 0; } if (x.m === o.lm) { o.lq += x.q; o.lv += x.v; }
+        });
+        var rows = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.v - a.v; }), lim = state.pm.all ? rows.length : 30;
+        var t1 = '<div class="card flush"><div class="card-h"><div><h2>Consumable per tipe</h2><p>Dari NON_KHS, semua Work Type. Ban umumnya tercatat di WO BD/CM, bukan PM, jadi tetap ikut dihitung.</p></div><p class="unit-note">Harga dalam Rupiah, total dalam Rp juta</p></div>' +
+          '<div class="scroll"><table class="tb"><thead><tr><th>Kategori</th><th>Tipe</th><th>Merek</th><th class="num">Qty</th><th>Satuan</th><th class="num">Harga satuan rata-rata</th><th class="num">Harga satuan terakhir</th><th class="num">Total</th><th class="num">Porsi di WO PM</th><th class="num">Alat</th></tr></thead><tbody>' +
+          rows.slice(0, lim).map(function (o) {
+            return '<tr><td><i class="dot" style="background:' + PM_CAT_COLOR[o.c] + '"></i> ' + o.c + '</td><td><b>' + escapeHtml(o.t) + '</b></td><td>' + escapeHtml(Object.keys(o.b).join(', ') || '–') + '</td><td class="num">' + deciFmt(o.q, 0) + '</td><td>' + escapeHtml(Object.keys(o.s).join('/')) + '</td>' +
+              '<td class="num">' + (o.q ? fmtRp(o.v / o.q) : '–') + '</td><td class="num" title="' + (MONTHS[o.lm] || '') + '">' + (o.lq ? fmtRp(o.lv / o.lq) : '–') + '</td><td class="num"><b>' + pmJt(o.v) + '</b></td><td class="num">' + pctCell(o.pm, o.v) + '</td><td class="num">' + Object.keys(o.al).length + '</td></tr>';
+          }).join('') + (rows.length ? '' : '<tr><td colspan="10" class="empty">' + (D.hasNk ? 'Tidak ada consumable.' : 'Unggah NON_KHS untuk melihat harga consumable.') + '</td></tr>') + '</tbody></table></div>' +
+          (rows.length > 30 ? '<div class="foot"><button id="pmAll" type="button" class="lnk">' + (state.pm.all ? 'Tampilkan 30 teratas' : 'Tampilkan semua ' + rows.length + ' tipe') + '</button></div>' : '') + '</div>';
+        var us = D.units.filter(function (u) { return pmAreaOk(u.a) && u.consT > 0; }).sort(function (a, b) { return b.consT - a.consT; });
+        var t2 = '<div class="card flush"><div class="card-h"><div><h2>Consumable per alat</h2><p>20 alat dengan biaya consumable terbesar.</p></div><p class="unit-note">Dalam Rp juta</p></div><div class="scroll"><table class="tb"><thead><tr><th>No</th><th>Terminal</th><th>Kode alat</th><th>Jenis</th>' +
+          PM_CATS.map(function (c) { return '<th class="num">' + c + '</th>'; }).join('') + '<th class="num">Total</th></tr></thead><tbody>' +
+          us.slice(0, 20).map(function (u, i) { return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(u.a) + '</td><td><b>' + escapeHtml(u.alat) + '</b></td><td>' + escapeHtml(u.jenis) + '</td>' + PM_CATS.map(function (c) { return '<td class="num">' + pmJt(u.cons[c]) + '</td>'; }).join('') + '<td class="num"><b>' + pmJt(u.consT) + '</b></td></tr>'; }).join('') +
+          '</tbody></table></div></div>';
+        return chips + t1 + t2;
+      }
+
+      function pmViewFc(D, opt) {
+        var rows = pmForecast(D, opt).filter(function (r) { return pmAreaOk(r.u.a); }), ny = D.yr + 1, by = {};
+        rows.forEach(function (r) { var o = by[r.u.a] || (by[r.u.a] = { pm: 0, cons: 0, tot: 0, act: 0, n: 0, thin: 0 }); o.pm += r.pm; o.cons += r.cons; o.tot += r.tot; o.act += r.act; o.n++; if (r.thin) o.thin++; });
+        var ts = Object.keys(by).sort(function (a, b) { return by[b].tot - by[a].tot; }), G = { pm: 0, cons: 0, tot: 0, act: 0 };
+        ts.forEach(function (t) { ['pm', 'cons', 'tot', 'act'].forEach(function (k) { G[k] += by[t][k]; }); });
+        var ctl = '<div class="card pm-ctl"><div><label class="lb" for="pmInfl">Kenaikan harga ' + ny + '</label><div class="pm-pct"><input id="pmInfl" class="inp" type="number" min="0" max="50" step="0.5" value="' + opt.infl + '" /><span>%</span></div></div>' +
+          '<label class="pm-ck"><input type="checkbox" id="pmPm5"' + (opt.pm5 ? ' checked' : '') + ' /><span><b>Ikutkan service ≥ 5.000 jam</b><br><span class="sub">Dianggap PM 5 / overhaul</span></span></label>' +
+          '<label class="pm-ck"><input type="checkbox" id="pmNormal"' + (opt.normal ? ' checked' : '') + ' /><span><b>Hitung frekuensi dari bulan normal saja</b><br><span class="sub">Bulan dengan jumlah WO di bawah 60% median diabaikan</span></span></label></div>';
+        var t1 = '<div class="card flush"><div class="card-h"><div><h2>Perkiraan biaya ' + ny + ' per terminal</h2><p>Biaya PM = frekuensi PM setahun × median biaya per PM. Consumable di luar PM = ban, oli, filter dan lainnya dari WO BD/CM/PDM, disetahunkan. Keduanya dikali kenaikan harga.</p></div><p class="unit-note">Dalam Rp juta</p></div>' +
+          '<div class="scroll"><table class="tb"><thead><tr><th>Terminal</th><th class="num">Biaya PM</th><th class="num">Consumable di luar PM</th><th class="num">Total ' + ny + '</th><th class="num">Realisasi ' + D.yr + ' disetahunkan</th><th class="num">Perubahan</th><th class="num">Alat</th><th class="num">Alat data tipis</th></tr></thead><tbody>' +
+          ts.map(function (t) { var o = by[t]; return '<tr><td><b>' + escapeHtml(t) + '</b></td><td class="num">' + pmJt(o.pm) + '</td><td class="num">' + pmJt(o.cons) + '</td><td class="num sd">' + pmJt(o.tot) + '</td><td class="num">' + pmJt(o.act) + '</td><td class="num">' + pmChg(o.tot, o.act) + '</td><td class="num">' + o.n + '</td><td class="num">' + (o.thin || '–') + '</td></tr>'; }).join('') +
+          '<tr class="grand"><td>Total</td><td class="num">' + pmJt(G.pm) + '</td><td class="num">' + pmJt(G.cons) + '</td><td class="num">' + pmJt(G.tot) + '</td><td class="num">' + pmJt(G.act) + '</td><td class="num">' + pmChg(G.tot, G.act) + '</td><td></td><td></td></tr></tbody></table></div>' +
+          '<p class="foot">Belum termasuk Jasa (Lumsum) dan perbaikan BD/CM selain consumable. Biaya per kunjungan = median PM berbiaya × porsi kunjungan yang berbiaya, jadi inspeksi tanpa material tidak ikut menaikkan angka. "Data tipis" = alat yang belum punya PM berbiaya pada suatu interval, sehingga memakai alat sejenis.</p></div>';
+        var q = state.pm.q.toUpperCase(), us = rows.filter(function (r) { return !q || (r.u.alat + ' ' + r.u.jenis).toUpperCase().indexOf(q) !== -1; }).sort(function (a, b) { return b.tot - a.tot; }), lim = state.pm.all ? us.length : 30;
+        var t2 = '<div class="card flush"><div class="card-h"><div><h2>Perkiraan per alat</h2></div><input id="pmQ" class="inp pm-q" type="search" placeholder="Cari kode alat" value="' + escapeHtml(state.pm.q) + '" /></div><div class="scroll"><table class="tb"><thead><tr><th>No</th><th>Terminal</th><th>Kode alat</th><th>Jenis</th><th class="num">PM per tahun</th><th class="num">Biaya PM</th><th class="num">Consumable di luar PM</th><th class="num">Total ' + ny + '</th><th>Catatan</th></tr></thead><tbody>' +
+          us.slice(0, lim).map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(r.u.a) + '</td><td><b>' + escapeHtml(r.u.alat) + '</b></td><td>' + escapeHtml(r.u.jenis) + '</td><td class="num">' + deciFmt(r.freq, 1) + '</td><td class="num">' + pmJt(r.pm) + '</td><td class="num">' + pmJt(r.cons) + '</td><td class="num sd">' + pmJt(r.tot) + '</td><td>' + (r.thin ? '<span class="pill warn">data tipis</span>' : '') + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' + (us.length > 30 ? '<div class="foot"><button id="pmAll" type="button" class="lnk">' + (state.pm.all ? 'Tampilkan 30 teratas' : 'Tampilkan semua ' + us.length + ' alat') + '</button></div>' : '') + '</div>';
+        return ctl + t1 + t2;
+      }
+      function pmChg(a, b) { if (!b) return '–'; var p = (a - b) / b * 100; return (p >= 0 ? '+' : '−') + deciFmt(Math.abs(p), 1) + '%'; }
+
+      function pmViewMet(D, opt) {
+        var ts = Object.keys(D.cov).filter(pmAreaOk).sort();
+        var cov = '<div class="card flush"><div class="card-h"><div><h2>Kelengkapan WO Tracking ' + D.yr + '</h2><p>Jumlah WO per bulan. Bulan yang ditandai jumlahnya di bawah 60% median terminal itu; periksa apakah datanya memang lengkap.</p></div></div><div class="scroll"><table class="tb"><thead><tr><th>Terminal</th>' +
+          MONTHS.slice(1).map(function (m) { return '<th class="num">' + m.slice(0, 3) + '</th>'; }).join('') + '<th class="num">Data s.d.</th><th class="num">PM bermaterial ada harga</th></tr></thead><tbody>' +
+          ts.map(function (t) {
+            var c = D.cov[t], mt = D.match[t] || { n: 0, ok: 0 }, l = String(c.last);
+            return '<tr><td><b>' + escapeHtml(t) + '</b></td>' + c.mv.map(function (x, i) { return '<td class="num' + (c.low.indexOf(i + 1) !== -1 ? ' pm-low' : '') + '">' + (x ? deciFmt(x, 0) : '–') + '</td>'; }).join('') +
+              '<td class="num">' + (l.length === 8 ? l.slice(6) + '/' + l.slice(4, 6) : '–') + '</td><td class="num">' + (mt.n ? pctCell(mt.ok, mt.n) : '–') + '</td></tr>';
+          }).join('') + '</tbody></table></div>' + (D.skipped ? '<p class="foot">' + D.skipped + ' baris WO berstatus Void/Rejected tidak dihitung.</p>' : '') + '</div>';
+        var steps = [
+          ['Sumber', 'WO Tracking memberi jenis PM, tanggal dan kode alat. NON_KHS memberi harga. Keduanya dihubungkan lewat No WO.'],
+          ['Satu WO = satu pekerjaan', 'Satu WO bisa punya banyak baris karena materialnya banyak (oli, filter, grease). Barisnya dijumlahkan, tidak dihitung sebagai PM terpisah.'],
+          ['Satu kunjungan PM', 'Beberapa WO PM untuk alat yang sama, di tanggal yang sama, dengan interval yang sama, dihitung satu kunjungan. Biayanya dijumlahkan.'],
+          ['Jenis PM', 'Dibaca dari deskripsi WO: interval jam (250, 500, 1.000, 2.000 jam, dst.) atau bulan (1, 3, 6 bulan). Label PM 1–4 tidak seragam antar merek dan terminal, jadi dipakai sebagai pembanding saja.'],
+          ['Tidak dihitung sebagai PM', 'Inspeksi harian (dicatat terpisah; biaya penambahan oli/coolant di inspeksi harian tetap masuk forecast), WO Void/Rejected' + (opt.pm5 ? '' : ', dan service ≥ 5.000 jam (PM 5 / overhaul)') + '.'],
+          ['Biaya sekali PM', 'Median biaya kunjungan yang memiliki harga di NON_KHS. Median dipakai agar satu PM yang kebetulan mengganti banyak part tidak menarik angka terlalu tinggi.'],
+          ['Consumable', 'Ban, oli, grease, filter, coolant dan aki dari NON_KHS, semua Work Type. Kategori dibaca dari kolom Material / Service (MEREK;JENIS;TIPE).'],
+          ['Forecast', 'Frekuensi PM setahun (jumlah kunjungan × 12 ÷ bulan data) × median biaya per PM, ditambah consumable di luar WO PM yang disetahunkan, lalu dikali kenaikan harga (' + deciFmt(opt.infl, 1) + '%). Biaya per kunjungan = median PM berbiaya × porsi kunjungan yang berbiaya. Alat yang belum punya PM berbiaya pada suatu interval memakai angka alat sejenis.']
+        ];
+        return cov + '<div class="card"><div class="card-h"><h2>Cara hitung</h2></div><ol class="pm-steps">' + steps.map(function (s) { return '<li><b>' + s[0] + '.</b> ' + s[1] + '</li>'; }).join('') + '</ol></div>';
+      }
+
+      function pmBindHead() {
+        on('pmLock', 'click', function () { pmSetOpen(false); renderPm(); });
+        document.querySelectorAll('[data-pmv]').forEach(function (b) { on(b, 'click', function () { state.pm.view = b.getAttribute('data-pmv'); state.pm.all = false; renderPm(); }); });
+        on('pmArea', 'change', function () { state.pm.area = this.value; renderPm(); });
+      }
+      function pmBindView() {
+        on('pmAll', 'click', function () { state.pm.all = !state.pm.all; renderPm(); });
+        document.querySelectorAll('[data-pmc]').forEach(function (b) { on(b, 'click', function () { state.pm.cat = b.getAttribute('data-pmc'); state.pm.all = false; renderPm(); }); });
+        var q = byId('pmQ'), t;
+        if (q) on(q, 'input', function () { clearTimeout(t); var v = this.value; t = setTimeout(function () { state.pm.q = v; renderPm(); var n = byId('pmQ'); if (n) { n.focus(); n.setSelectionRange(v.length, v.length); } }, 250); });
+        var o = pmOpt(), set = function (k, v) { o[k] = v; pmSaveOpt(o); renderPm(); };
+        on('pmInfl', 'change', function () { set('infl', Math.max(0, Math.min(50, parseFloat(this.value) || 0))); });
+        on('pmPm5', 'change', function () { set('pm5', this.checked); });
+        on('pmNormal', 'change', function () { set('normal', this.checked); });
+      }
+
+      // ---------- Excel ----------
+      function pmExport() {
+        if (!pmIsOpen()) { showToast('Buka menu PM dengan PIN terlebih dahulu.', 'warning'); return; }
+        if (!state.woFiles.length) { showToast('Belum ada WO Tracking.', 'warning'); return; }
+        try {
+          var D = pmData(), opt = pmOpt(), wb = XLSX.utils.book_new(), panes = [], ny = D.yr + 1, ivs = D.ivs.filter(function (iv) { return opt.pm5 || !pmIsPm5(iv); });
+          var ar = state.pm.area === 'ALL' ? 'Semua Terminal' : state.pm.area, sub = 'PENDEKATAN dari WO Tracking + NON_KHS ' + D.yr + '  |  ' + ar + '  |  dalam Rupiah';
+          // FORECAST
+          var rows = pmForecast(D, opt).filter(function (r) { return pmAreaOk(r.u.a); }).sort(function (a, b) { return a.u.a.localeCompare(b.u.a) || b.tot - a.tot; });
+          var F = new XSheet([18, 22, 10, 12, 18, 20, 18, 18, 12]);
+          F.row(['Perkiraan Biaya PM dan Consumable ' + ny], 'title'); F.row([sub + '  |  kenaikan harga ' + deciFmt(opt.infl, 1) + '%'], 'sub'); F.gap();
+          F.row(['Terminal', 'Kode alat', 'Jenis', 'PM per tahun', 'Biaya PM', 'Consumable di luar PM', 'Total ' + ny, 'Realisasi ' + D.yr + ' disetahunkan', 'Data tipis'], 'head'); var f0 = F.r + 1;
+          rows.forEach(function (r) { var i = F.r + 1; F.row([r.u.a, r.u.alat, r.u.jenis, { v: Math.round(r.freq * 10) / 10, z: '0.0' }, Math.round(r.pm), Math.round(r.cons), { v: Math.round(r.pm) + Math.round(r.cons), f: 'E' + i + '+F' + i }, Math.round(r.act), r.thin ? 'Ya' : '']); });
+          var f1 = F.r, sm = function (k) { return rows.reduce(function (t, r) { return t + Math.round(r[k]); }, 0); };
+          F.row(['Total', '', '', '', { v: sm('pm'), f: 'SUM(E' + f0 + ':E' + f1 + ')' }, { v: sm('cons'), f: 'SUM(F' + f0 + ':F' + f1 + ')' }, { v: sm('pm') + sm('cons'), f: 'SUM(G' + f0 + ':G' + f1 + ')' }, { v: sm('act'), f: 'SUM(H' + f0 + ':H' + f1 + ')' }, ''], 'grand');
+          XLSX.utils.book_append_sheet(wb, F.done(), 'FORECAST_' + ny); panes.push([4, 2]);
+          // PM per alat
+          var P = new XSheet([18, 22, 10].concat(ivs.map(function () { return 11; })).concat([10, 16, 10]));
+          P.row(['Jumlah PM per alat (kunjungan)'], 'title'); P.row([sub], 'sub'); P.gap();
+          P.row(['Terminal', 'Kode alat', 'Jenis'].concat(ivs.map(function (iv) { return iv.lab; })).concat(['Total PM', 'Total biaya PM', 'Inspeksi harian']), 'head');
+          D.units.filter(function (u) { return pmAreaOk(u.a) && (u.daily || Object.keys(u.iv).length); }).sort(function (a, b) { return a.a.localeCompare(b.a) || a.alat.localeCompare(b.alat); }).forEach(function (u) {
+            var n = 0, v = 0; ivs.forEach(function (iv) { var x = u.iv[iv.k]; if (x) { n += x.n; v += x.v; } });
+            P.row([u.a, u.alat, u.jenis].concat(ivs.map(function (iv) { return u.iv[iv.k] ? u.iv[iv.k].n : ''; })).concat([n, Math.round(v), u.daily]));
+          });
+          XLSX.utils.book_append_sheet(wb, P.done(), 'PM_ALAT'); panes.push([4, 3]);
+          // Median biaya per PM
+          var M = new XSheet([18, 22, 10, 20, 12, 18, 18]);
+          M.row(['Biaya sekali PM per alat dan interval'], 'title'); M.row([sub + '  |  median kunjungan yang memiliki harga'], 'sub'); M.gap();
+          M.row(['Terminal', 'Kode alat', 'Jenis', 'Interval', 'Kunjungan', 'Kunjungan berbiaya', 'Median per PM'], 'head');
+          D.units.filter(function (u) { return pmAreaOk(u.a); }).forEach(function (u) { ivs.forEach(function (iv) { var x = u.iv[iv.k]; if (x) M.row([u.a, u.alat, u.jenis, iv.lab, x.n, x.costs.length, Math.round(pmMedian(x.costs))]); }); });
+          XLSX.utils.book_append_sheet(wb, M.done(), 'BIAYA_PER_PM'); panes.push([4, 0]);
+          // Consumable
+          var C = new XSheet([18, 22, 10, 10, 34, 16, 10, 8, 16, 14]);
+          C.row(['Consumable (ban, oli, grease, filter, coolant, aki)'], 'title'); C.row([sub + '  |  semua Work Type dari NON_KHS'], 'sub'); C.gap();
+          C.row(['Terminal', 'Kode alat', 'Jenis', 'Kategori', 'Tipe', 'Merek', 'Qty', 'Satuan', 'Biaya', 'Work Type'], 'head'); var c0 = C.r + 1;
+          D.cons.filter(function (x) { return pmAreaOk(x.a); }).forEach(function (x) { C.row([x.a, x.u.alat, x.u.jenis, x.c, x.t, x.b, x.q, x.s, Math.round(x.v), x.wt]); });
+          var cw = C.done(); if (C.r >= c0) cw['!autofilter'] = { ref: 'A4:J' + C.r };
+          XLSX.utils.book_append_sheet(wb, cw, 'CONSUMABLE'); panes.push([4, 0]);
+          // Kunjungan PM (bisa ditelusuri ke No WO)
+          var E = new XSheet([18, 22, 12, 16, 50, 34, 16]);
+          E.row(['Daftar kunjungan PM'], 'title'); E.row([sub + '  |  satu baris = satu alat, satu tanggal, satu interval'], 'sub'); E.gap();
+          E.row(['Terminal', 'Kode alat', 'Tanggal', 'Interval', 'Deskripsi', 'No WO', 'Biaya NON_KHS'], 'head');
+          D.evs.filter(function (e) { return pmAreaOk(e.a); }).sort(function (a, b) { return a.a.localeCompare(b.a) || a.u.alat.localeCompare(b.u.alat) || a.m - b.m; })
+            .forEach(function (e) { E.row([e.a, e.u.alat, e.d, pmIvOf(D, e.iv).lab, e.ds.join(' / '), e.wos.join(', '), Math.round(e.v)]); });
+          var ew = E.done(); ew['!autofilter'] = { ref: 'A4:G' + Math.max(4, E.r) };
+          XLSX.utils.book_append_sheet(wb, ew, 'KUNJUNGAN_PM'); panes.push([4, 0]);
+          var a = document.createElement('a'), u = URL.createObjectURL(new Blob([finishXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true }), panes)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+          a.href = u; a.download = 'IPC_TPK_PM_Forecast_' + ny + '.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          showToast('File Excel PM berhasil diunduh.', 'success');
+        } catch (err) { showToast('Gagal mengekspor Excel PM: ' + err.message, 'error'); }
+      }
+      pmNavLock();
 
       // =====================================================================
       // EKSPOR EXCEL: RINGKASAN, REKAP, LAP_CABANG, RINCIAN_UNIT, ANALISA, data base
@@ -2561,6 +3023,7 @@ window.IPC_CLOUD = {
         return finishXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true }), panes);
       }
       function exportExcel() {
+        if (state.tab === 'pm') { pmExport(); return; }
         if (!state.dataset.length && getTotalLumsumAll() === 0) { showToast('Tidak ada data untuk diekspor.', 'warning'); return; }
         try {
           var a = document.createElement('a'), u = URL.createObjectURL(new Blob([buildWorkbook()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
