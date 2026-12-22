@@ -130,6 +130,8 @@ window.IPC_CLOUD = {
     .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
     .meter { height: 8px; border-radius: 4px; background: #dfeaf4; overflow: hidden; }
     .meter i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
+    .spl { display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; font-size: 12px; line-height: 1.5; } .spbar { display: flex; align-items: center; gap: 8px; } .spbar .meter { flex: 1; } .spbar span { font-size: 12px; font-weight: 600; color: #6a4fb5; } .spl i { width: 8px; height: 8px; border-radius: 2px; flex: none; } .spl b { font-weight: 600; color: var(--ink-2, #2d4a66); }
+    .meter.split { display: flex; gap: 2px; background: none; } .meter.split i { background: var(--part); flex: 0 1 auto; min-width: 0; } .meter.split i.sj { background: #8b6fd0; }
     .meter i.warn { background: #d98a1c; } .meter i.bad { background: #c8443a; } .meter i.good { background: var(--rutin); }
     .spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
     .spark i { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--sc); }
@@ -1250,7 +1252,7 @@ window.IPC_CLOUD = {
       // TAMPILAN LAPORAN
       // =====================================================================
       var ALL_M = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-      var COLOR = { jasa: '#5aa9d6', part: '#1f5fa8', rutin: '#2f9e7e', non: '#e0992b', belum: '#a9b9ca', ink: '#4a637d', rkap: '#f08a24', grid: '#e3ecf4' };
+      var COLOR = { jasa: '#5aa9d6', part: '#1f5fa8', rutin: '#2f9e7e', non: '#e0992b', belum: '#a9b9ca', ink: '#4a637d', rkap: '#f08a24', sjasa: '#8b6fd0', grid: '#e3ecf4' };
       var PAGES = {
         ringkasan: ['Ringkasan Biaya Pemeliharaan', 'report'],
         analisa: ['Realisasi vs RKAP', 'report'],
@@ -1299,6 +1301,8 @@ window.IPC_CLOUD = {
         return p > 100 ? ['Over Budget', 'bad'] : p >= 85 ? ['Waspada', 'warn'] : ['Aman', 'good'];
       }
       function pill(s) { return '<span class="pill ' + s[1] + '">' + s[0] + '</span>'; }
+      function spSub(R) { return R.s.sjasa > 0 ? '<span class="spl"><i style="background:' + COLOR.part + '"></i>Part ' + fmtShort(R.s.mat - R.s.sjasa) + '</span><span class="spl"><i style="background:' + COLOR.sjasa + '"></i>Jasa pihak ke-3 ' + fmtShort(R.s.sjasa) + '</span>' : pctCell(R.s.mat, R.s.tot) + ' dari total'; }
+      function spBar(R) { var p = pctN(R.s.sjasa, R.s.mat); return '<div class="spbar" title="Jasa pihak ke-3 = ' + pctCell(R.s.sjasa, R.s.mat) + ' dari Spare Part"><div class="meter split"><i style="width:' + Math.max(0, 100 - p).toFixed(1) + '%"></i><i class="sj" style="width:' + Math.min(100, p).toFixed(1) + '%"></i></div>' + (R.s.sjasa > 0 ? '<span>' + pctCell(R.s.sjasa, R.s.mat) + '</span>' : '') + '</div>'; }
       function meter(p, cls) { return '<div class="meter"><i class="' + (cls || '') + '" style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i></div>'; }
       function spark(arr, sd, color) {
         var mx = Math.max.apply(null, arr.slice(1)) || 1;
@@ -1314,7 +1318,7 @@ window.IPC_CLOUD = {
       // Satu sumber angka untuk semua halaman & Excel. terminal = 'ALL' atau nama terminal.
       function buildReport(terminal) {
         var mx = computeMatrix(), z = function () { return new Array(13).fill(0); };
-        var o = { sd: mx.sdNum, terminals: mx.terminals, mx: mx, jasa: z(), mat: z(), rutin: z(), non: z(), belum: z(), tot: z(), utama: z(), angkat: z(), bantu: z() };
+        var o = { sd: mx.sdNum, terminals: mx.terminals, mx: mx, jasa: z(), mat: z(), rutin: z(), non: z(), belum: z(), tot: z(), utama: z(), angkat: z(), bantu: z(), sjasa: z() };
         mx.terminals.forEach(function (t) {
           if (terminal !== 'ALL' && t !== terminal) return;
           ALL_M.forEach(function (m) {
@@ -1330,6 +1334,7 @@ window.IPC_CLOUD = {
           if (m < 1) return;
           var g = classifyAlatGroup(r.kodeAlat);
           (g === 'Alat Utama' ? o.utama : g === 'Alat Angkat' ? o.angkat : o.bantu)[m] += v;
+          if (r.jasaMat === 'JASA') o.sjasa[m] += v;
           // Unit dibedakan per terminal: HDT 03 di Priok bukan HDT 03 di Jambi. "FJC 01", "FJC-01", "FJC01" dianggap satu unit.
           var k = String(r.kodeAlat || '').trim(), id = r.area + '|' + k.toUpperCase().replace(/[^A-Z0-9]/g, '');
           if (!alat[id]) alat[id] = { k: k === '-' ? '' : k, area: r.area, g: g, a: z() };
@@ -1340,7 +1345,7 @@ window.IPC_CLOUD = {
           .sort(function (a, b) { return (a.k ? 0 : 1) - (b.k ? 0 : 1) || b.v - a.v || a.k.localeCompare(b.k); });
         o.alat = o.units.filter(function (u) { return u.k && u.v > 0; });
         o.s = {};
-        ['jasa', 'mat', 'rutin', 'non', 'belum', 'tot', 'utama', 'angkat', 'bantu'].forEach(function (k) { o.s[k] = pSum(o[k], o.sd); });
+        ['jasa', 'mat', 'rutin', 'non', 'belum', 'tot', 'utama', 'angkat', 'bantu', 'sjasa'].forEach(function (k) { o.s[k] = pSum(o[k], o.sd); });
         o.rkap = pSum(state.rkapMonthly, o.sd);
         o.rkapYr = sumRange(state.rkapMonthly, 1, 12);
         return o;
@@ -1505,7 +1510,7 @@ window.IPC_CLOUD = {
         byId('rkKpis').innerHTML =
           kpi('Total realisasi', '', bigVal(R.s.tot), state.pmode === 'm' ? (R.sd > 1 && R.tot[R.sd - 1] > 0 ? (R.tot[R.sd] >= R.tot[R.sd - 1] ? 'Naik ' : 'Turun ') + pctCell(Math.abs(R.tot[R.sd] - R.tot[R.sd - 1]), R.tot[R.sd - 1]) + ' dari ' + MONTHS[R.sd - 1] : 'Bulan ' + MONTHS[R.sd]) : 'Rata-rata ' + fmtShort(R.s.tot / pLen(R.sd)) + ' per bulan', spark(R.tot, R.sd, '#7c93aa')) + second +
           kpi('Jasa (Lumsum)', COLOR.jasa, bigVal(R.s.jasa), pctCell(R.s.jasa, R.s.tot) + ' dari total', spark(R.jasa, R.sd, COLOR.jasa)) +
-          kpi('Spare Part', COLOR.part, bigVal(R.s.mat), pctCell(R.s.mat, R.s.tot) + ' dari total', spark(R.mat, R.sd, COLOR.part)) +
+          kpi('Spare Part', COLOR.part, bigVal(R.s.mat), spSub(R), spBar(R)) +
           kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', R.s.rutin + R.s.non > 0 ? 'Non Rutin ' + fmtShort(R.s.non) : 'Belum ada WO Tracking', meter(pctN(R.s.rutin, R.s.rutin + R.s.non), 'good'));
         // RKAP hanya ada untuk seluruh terminal, jadi garisnya tidak ditampilkan saat satu area dipilih
         byId('rkTrendTitle').textContent = one ? 'Realisasi bulanan ' + ar : 'Realisasi bulanan terhadap RKAP';
@@ -1675,7 +1680,7 @@ window.IPC_CLOUD = {
         byId('cbKpis').innerHTML =
           kpi('Total biaya', '', bigVal(R.s.tot), ch === 'ALL' ? terms.length + ' terminal' : pctCell(R.s.tot, A.s.tot) + ' dari seluruh terminal') +
           kpi('Jasa (Lumsum)', COLOR.jasa, bigVal(R.s.jasa), pctCell(R.s.jasa, R.s.tot) + ' dari total') +
-          kpi('Spare Part', COLOR.part, bigVal(R.s.mat), pctCell(R.s.mat, R.s.tot) + ' dari total') +
+          kpi('Spare Part', COLOR.part, bigVal(R.s.mat), spSub(R), spBar(R)) +
           kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', 'Non Rutin ' + fmtShort(R.s.non));
 
         var td = function (a, f) { return ALL_M.map(function (m) { return '<td class="num' + (m > R.sd ? ' off' : '') + '">' + f(a, m) + '</td>'; }).join(''); };
@@ -2445,7 +2450,7 @@ window.IPC_CLOUD = {
         var S = new XSheet([24, 18, 18, 18, 11, 18, 18, 18, 12]);
         S.row(['Ringkasan Biaya Pemeliharaan Alat B/M'], 'title'); S.row([per + '  |  dalam Rupiah'], 'sub'); S.gap();
         S.row(['Indikator utama'], 'sec'); S.row(['Indikator', 'Nilai'], 'head');
-        S.row(['Total realisasi', R.s.tot]); var kT = S.r; S.row(['RKAP periode', R.rkap]); var kB = S.r;
+        S.row(['Total realisasi', R.s.tot]); var kT = S.r; S.row(['Jasa (Lumsum)', R.s.jasa]); S.row(['Spare Part', R.s.mat]); var kS = S.r; S.row(['   Part (material)', { v: R.s.mat - R.s.sjasa, f: 'B' + kS + '-B' + (kS + 2) }]); S.row(['   Jasa pihak ke-3', R.s.sjasa]); S.row(['RKAP periode', R.rkap]); var kB = S.r;
         S.row(['Sisa terhadap RKAP', { v: R.rkap - R.s.tot, f: 'B' + kB + '-B' + kT }]);
         S.row(['Serapan RKAP', { p: pctN(R.s.tot, R.rkap) / 100, f: 'IF(B' + kB + '=0,0,B' + kT + '/B' + kB + ')' }]); S.row(['Status', rkapStatus(R.s.tot, R.rkap)[0]]);
         S.row(['Rasio Rutin (PM)', { p: pctN(R.s.rutin, R.s.rutin + R.s.non) / 100 }]); S.gap();
