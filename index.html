@@ -150,6 +150,7 @@ window.IPC_CLOUD = {
     .pm-ck { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .pm-ck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--blue); }
     .tb td.pm-low { background: #fdf1dd; color: #8a5a10; font-weight: 600; }
     .pm-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; } .pm-steps b { color: var(--ink); }
+    .ver-btns { display: flex; gap: 6px; white-space: nowrap; } .ver-btns .btn { height: 28px; padding: 0 10px; font-size: 12px; } .ver-btns .btn[disabled] { opacity: .45; cursor: not-allowed; }
     .rev-input.bad { border-color: #d9534f; background: #fdf1f0; color: #a32d2a; }
     .meter.split { display: flex; gap: 2px; background: none; } .meter.split i { background: var(--part); flex: 0 1 auto; min-width: 0; } .meter.split i.sj { background: #8b6fd0; }
     .meter i.warn { background: #d98a1c; } .meter i.bad { background: #c8443a; } .meter i.good { background: var(--rutin); }
@@ -491,7 +492,7 @@ window.IPC_CLOUD = {
         <input id="reviewSearch" type="search" placeholder="Cari WO, alat, material" aria-label="Cari" class="inp" style="width:210px" /></div></div>
       <p class="sub" style="margin:-4px 0 12px"><b>Work Tipe:</b> ACD = Insiden, BD = Breakdown, CM = Corrective Maintenance, PDM = Predictive Maintenance, PM = Preventive Maintenance. PM dihitung Rutin, lainnya Non Rutin.</p>
       <div class="card flush">
-        <div class="scroll"><table class="tb dense"><thead><tr><th>No</th><th>Terminal</th><th>Periode</th><th>Kode Alat</th><th>No WO</th><th>Material / Service</th><th>Jenis</th><th>Work Tipe</th><th>Status</th><th class="num">Biaya (Rp)</th><th>Perlu dilengkapi</th></tr></thead><tbody id="reviewTableBody"></tbody></table></div>
+        <div class="scroll"><table class="tb dense"><thead><tr><th>No</th><th>Terminal</th><th>Periode</th><th>Kode Alat</th><th>No WO</th><th>Material / Service</th><th>Jenis</th><th>Work Tipe</th><th>Status</th><th class="num">Biaya (Rp)</th><th>Perlu dilengkapi</th><th>Verifikasi</th></tr></thead><tbody id="reviewTableBody"></tbody></table></div>
         <div class="foot" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line-soft)">
           <span id="reviewRangeInfo"></span><span style="display:flex;gap:10px;align-items:center"><button id="btnReviewPrev" type="button" class="btn sm">Sebelumnya</button><b id="reviewPageInfo"></b><button id="btnReviewNext" type="button" class="btn sm">Berikutnya</button></span></div>
       </div>
@@ -1139,6 +1140,7 @@ window.IPC_CLOUD = {
             sigCount[sig] = (sigCount[sig] || 0) + 1;
             o.sig = sig + '#' + sigCount[sig];
             var ed = state.edits[o.sig] || {};
+            o.ver = ed.ver || '';
             if (ed.noWo !== undefined) o.noWo = ed.noWo;
 
             var wo = findWo(o.noWo, rawArea || fileArea);
@@ -1700,7 +1702,7 @@ window.IPC_CLOUD = {
       function renderHealthCheck() {
         var total = state.dataset.length, ok = 0, j = 0, years = {};
         state.dataset.forEach(function (r) { if (isRowOk(r)) ok++; if (r.jasaMat === 'JASA') j++; years[r.th] = 1; });
-        var rev = total - ok, N = function (n) { return n.toLocaleString('id-ID'); };
+        var rev = state.dataset.filter(revPending).length, N = function (n) { return n.toLocaleString('id-ID'); };
         byId('sidebarReviewBadge').textContent = N(rev);
         byId('sidebarReviewBadge').classList.toggle('hidden', rev === 0);
         var w = (state.warnings || []).slice(), ys = Object.keys(years);
@@ -1735,6 +1737,9 @@ window.IPC_CLOUD = {
         if (e(r.workTipe)) rs.push('WORK TIPE kosong');
         return rs;
       }
+      // Baris tetap tampil di Perlu Review sampai admin menekan Akui (data lengkap) atau Abaikan.
+      state.revTouched = state.revTouched || {};
+      function revPending(r) { return !r.ver && (getReviewReasons(r).length > 0 || !!state.revTouched[r.id]); }
       function reasonLabel(x) { return x === 'NO WO salah' ? 'No WO salah format' : x.replace(' kosong', '').replace('WORK TIPE', 'Work Tipe').replace('NO WO', 'No WO'); }
       function renderReviewTable() {
         var tbody = byId('reviewTableBody'), area = byId('reviewAreaFilter').value || 'ALL', filter = state.reviewReason, q = byId('reviewSearch').value.trim().toUpperCase();
@@ -1742,9 +1747,9 @@ window.IPC_CLOUD = {
           if (area !== 'ALL' && r.area !== area) return false;
           return !q || (r.area + ' ' + r.kodeAlat + ' ' + r.noWo + ' ' + r.material + ' ' + r.periode).toUpperCase().indexOf(q) !== -1;
         });
-        var match = function (r, f) { var rs = getReviewReasons(r); return f === 'all_data' || (f === 'all_review' ? rs.length > 0 : rs.indexOf(f) !== -1); };
-        byId('reviewChips').innerHTML = [['all_review', 'Semua perlu review'], ['Alat kosong', 'Alat kosong'], ['NO WO kosong', 'No WO kosong'], ['NO WO salah', 'No WO salah format'], ['WORK TIPE kosong', 'Work Tipe kosong'], ['all_data', 'Semua data']].map(function (f) {
-          return '<button type="button" class="chip' + (f[0] === filter ? ' on' : '') + '" data-reason="' + f[0] + '">' + f[1] + '<em>' + base.filter(function (r) { return match(r, f[0]); }).length.toLocaleString('id-ID') + '</em></button>';
+        var match = function (r, f, strict) { if (f === 'all_data') return true; if (f === 'verified') return !!r.ver; if (!revPending(r)) return false; return f === 'all_review' || getReviewReasons(r).indexOf(f) !== -1 || (!strict && !!state.revTouched[r.id]); };
+        byId('reviewChips').innerHTML = [['all_review', 'Semua perlu review'], ['Alat kosong', 'Alat kosong'], ['NO WO kosong', 'No WO kosong'], ['NO WO salah', 'No WO salah format'], ['WORK TIPE kosong', 'Work Tipe kosong'], ['verified', 'Sudah diverifikasi'], ['all_data', 'Semua data']].map(function (f) {
+          return '<button type="button" class="chip' + (f[0] === filter ? ' on' : '') + '" data-reason="' + f[0] + '">' + f[1] + '<em>' + base.filter(function (r) { return match(r, f[0], true); }).length.toLocaleString('id-ID') + '</em></button>';
         }).join('');
         var list = base.filter(function (r) { return match(r, filter); }), total = list.length, pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
         state.reviewPage = Math.max(1, Math.min(pages, state.reviewPage));
@@ -1752,7 +1757,7 @@ window.IPC_CLOUD = {
         byId('reviewRangeInfo').textContent = total ? (start + 1).toLocaleString('id-ID') + '–' + (start + slice.length).toLocaleString('id-ID') + ' dari ' + total.toLocaleString('id-ID') + ' baris' : '0 baris';
         byId('reviewPageInfo').textContent = state.reviewPage + ' / ' + pages;
         byId('btnReviewPrev').disabled = state.reviewPage <= 1; byId('btnReviewNext').disabled = state.reviewPage >= pages;
-        if (!slice.length) { tbody.innerHTML = '<tr><td colspan="11"><div class="empty">' + (state.dataset.length ? 'Tidak ada baris yang cocok dengan filter ini.' : 'Belum ada data. Unggah file NON_KHS terlebih dahulu.') + '</div></td></tr>'; return; }
+        if (!slice.length) { tbody.innerHTML = '<tr><td colspan="12"><div class="empty">' + (state.dataset.length ? 'Tidak ada baris yang cocok dengan filter ini.' : 'Belum ada data. Unggah file NON_KHS terlebih dahulu.') + '</div></td></tr>'; return; }
         tbody.innerHTML = slice.map(function (r) {
           var rs = getReviewReasons(r), dl = safeDatalistId(r.area), at = function (f) { return ' data-field="' + f + '" data-id="' + r.id + '" aria-label="' + f + ' baris ' + r.id + '"'; };
           if (!byId(dl)) dl = 'dlAlat_ALL';
@@ -1765,7 +1770,8 @@ window.IPC_CLOUD = {
             '<td><select class="rev-input" style="width:84px"' + at('workTipe') + '>' + wts.map(function (w) { return '<option title="' + escapeHtml(w[1]) + '" value="' + escapeHtml(w[0]) + '"' + (r.workTipe === w[0] ? ' selected' : '') + '>' + escapeHtml(w[0]) + '</option>'; }).join('') + '</select></td>' +
             '<td>' + pill([r.statusMaint === 'RUTIN' ? 'Rutin' : r.statusMaint === 'TIDAK RUTIN' ? 'Non Rutin' : '–', r.statusMaint === 'RUTIN' ? 'good' : r.statusMaint === 'TIDAK RUTIN' ? 'warn' : '']) + '</td>' +
             '<td class="num"><input class="rev-input num rp" style="width:100px" type="text" inputmode="numeric"' + at('biaya') + ' value="' + fmtRp(r.biaya) + '" /></td>' +
-            '<td>' + (woManual(r.noWo) ? '<span title="No WO diketik manual, tidak ada di WO Tracking. Work Tipe dan Kode Alat diisi sendiri.">' + pill(['WO manual', '']) + '</span> ' : '') + (rs.length ? rs.map(function (x) { return pill([reasonLabel(x), x === 'NO WO salah' ? 'bad' : 'warn']); }).join(' ') : pill(['Lengkap', 'good'])) + '</td></tr>';
+            '<td>' + (woManual(r.noWo) ? '<span title="No WO diketik manual, tidak ada di WO Tracking. Work Tipe dan Kode Alat diisi sendiri.">' + pill(['WO manual', '']) + '</span> ' : '') + (rs.length ? rs.map(function (x) { return pill([reasonLabel(x), x === 'NO WO salah' ? 'bad' : 'warn']); }).join(' ') : pill(['Lengkap', 'good'])) + '</td><td>' + (r.ver ? '<div class="ver-btns">' + pill([r.ver === 'akui' ? 'Diakui' : 'Diabaikan', r.ver === 'akui' ? 'good' : '']) + '<button type="button" class="lnk" data-ver="" data-id="' + r.id + '">Batalkan</button></div>'
+              : '<div class="ver-btns"><button type="button" class="btn pri" data-ver="akui" data-id="' + r.id + '"' + (rs.length ? ' disabled title="Lengkapi dulu: ' + escapeHtml(rs.map(reasonLabel).join(', ')) + '"' : ' title="Data sudah benar, keluarkan dari daftar review"') + '>Akui</button><button type="button" class="btn" data-ver="abaikan" data-id="' + r.id + '" title="Keluarkan dari daftar review tanpa dilengkapi. Biaya tetap dihitung di laporan.">Abaikan</button></div>') + '</td></tr>';
         }).join('');
       }
 
@@ -3139,6 +3145,7 @@ window.IPC_CLOUD = {
         var id = parseInt(el.dataset.id, 10), field = el.dataset.field, row = state.dataset.find(function (r) { return r.id === id; });
         if (!row) return;
         if (field === 'biaya') row.biaya = parseRupiah(el.value); else row[field] = el.value.trim();
+        state.revTouched[id] = true; row.ver = ''; if (row.sig && state.edits[row.sig]) delete state.edits[row.sig].ver;
         if (row.sig) {
           if (!state.edits[row.sig]) state.edits[row.sig] = {};
           state.edits[row.sig][field] = row[field];
@@ -3152,7 +3159,16 @@ window.IPC_CLOUD = {
         refreshAll();
         var left = getReviewReasons(row);
         if (left.length) showToast('Baris ' + id + ' tersimpan, tetapi masih perlu: ' + left.map(reasonLabel).join(', ') + '.', 'warning');
-        else showToast('Baris ' + id + ' sudah lengkap.', 'success');
+        else showToast('Baris ' + id + ' sudah lengkap. Tekan Akui untuk mengeluarkannya dari daftar.', 'success');
+      });
+      on('reviewTableBody', 'click', function (e) {
+        var b = e.target.closest('[data-ver]'); if (!b || b.disabled) return;
+        var id = parseInt(b.dataset.id, 10), v = b.dataset.ver, row = state.dataset.find(function (r) { return r.id === id; });
+        if (!row) return;
+        row.ver = v; delete state.revTouched[id];
+        if (row.sig) { if (!state.edits[row.sig]) state.edits[row.sig] = {}; if (v) state.edits[row.sig].ver = v; else delete state.edits[row.sig].ver; writeStore('edits', state.edits); }
+        renderHealthCheck(); renderReviewTable();
+        showToast(v === 'akui' ? 'Baris ' + id + ' diakui dan keluar dari daftar review.' : v === 'abaikan' ? 'Baris ' + id + ' diabaikan. Biayanya tetap dihitung di laporan.' : 'Verifikasi baris ' + id + ' dibatalkan.', v === 'abaikan' ? 'info' : 'success');
       });
 
       // Titik ribuan otomatis saat mengetik; posisi kursor dijaga terhadap jumlah angka di kanannya
