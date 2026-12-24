@@ -150,6 +150,7 @@ window.IPC_CLOUD = {
     .pm-ck { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .pm-ck input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--blue); }
     .tb td.pm-low { background: #fdf1dd; color: #8a5a10; font-weight: 600; }
     .pm-steps { padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; } .pm-steps b { color: var(--ink); }
+    .rev-input.bad { border-color: #d9534f; background: #fdf1f0; color: #a32d2a; }
     .meter.split { display: flex; gap: 2px; background: none; } .meter.split i { background: var(--part); flex: 0 1 auto; min-width: 0; } .meter.split i.sj { background: #8b6fd0; }
     .meter i.warn { background: #d98a1c; } .meter i.bad { background: #c8443a; } .meter i.good { background: var(--rutin); }
     .spark { display: flex; align-items: flex-end; gap: 2px; height: 28px; }
@@ -1722,6 +1723,16 @@ window.IPC_CLOUD = {
       }
 
       // ---------- Review ----------
+      // No WO yang sah: WO-2026-xxxxxxx (huruf O, boleh juga ketikan W0). Isian lain seperti XXX-2026-... perlu diperbaiki.
+      function woValid(v) { return /^W[O0]-\d{4}-\d{3,}$/i.test(String(v || '').trim().replace(/\s+/g, '')); }
+      function getReviewReasons(r) {
+        var rs = [], e = function (v) { v = String(v || '').trim(); return !v || v === '-'; };
+        if (e(r.kodeAlat)) rs.push('Alat kosong');
+        if (e(r.noWo)) rs.push('NO WO kosong'); else if (!woValid(r.noWo)) rs.push('NO WO salah');
+        if (e(r.workTipe)) rs.push('WORK TIPE kosong');
+        return rs;
+      }
+      function reasonLabel(x) { return x === 'NO WO salah' ? 'No WO salah format' : x.replace(' kosong', '').replace('WORK TIPE', 'Work Tipe').replace('NO WO', 'No WO'); }
       function renderReviewTable() {
         var tbody = byId('reviewTableBody'), area = byId('reviewAreaFilter').value || 'ALL', filter = state.reviewReason, q = byId('reviewSearch').value.trim().toUpperCase();
         var base = state.dataset.filter(function (r) {
@@ -1729,7 +1740,7 @@ window.IPC_CLOUD = {
           return !q || (r.area + ' ' + r.kodeAlat + ' ' + r.noWo + ' ' + r.material + ' ' + r.periode).toUpperCase().indexOf(q) !== -1;
         });
         var match = function (r, f) { var rs = getReviewReasons(r); return f === 'all_data' || (f === 'all_review' ? rs.length > 0 : rs.indexOf(f) !== -1); };
-        byId('reviewChips').innerHTML = [['all_review', 'Semua perlu review'], ['Alat kosong', 'Alat kosong'], ['NO WO kosong', 'No WO kosong'], ['WORK TIPE kosong', 'Work Tipe kosong'], ['all_data', 'Semua data']].map(function (f) {
+        byId('reviewChips').innerHTML = [['all_review', 'Semua perlu review'], ['Alat kosong', 'Alat kosong'], ['NO WO kosong', 'No WO kosong'], ['NO WO salah', 'No WO salah format'], ['WORK TIPE kosong', 'Work Tipe kosong'], ['all_data', 'Semua data']].map(function (f) {
           return '<button type="button" class="chip' + (f[0] === filter ? ' on' : '') + '" data-reason="' + f[0] + '">' + f[1] + '<em>' + base.filter(function (r) { return match(r, f[0]); }).length.toLocaleString('id-ID') + '</em></button>';
         }).join('');
         var list = base.filter(function (r) { return match(r, filter); }), total = list.length, pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -1745,13 +1756,13 @@ window.IPC_CLOUD = {
           var wts = [['-', '']].concat(WORK_TYPES); if (r.workTipe && !wts.some(function (w) { return w[0] === r.workTipe; })) wts.push([r.workTipe, 'kode lain']);
           return '<tr><td class="off">' + r.id + '</td><td>' + escapeHtml(r.area) + '</td><td>' + escapeHtml(r.periode || '-') + '</td>' +
             '<td><input class="rev-input" style="width:122px" type="text" list="' + dl + '" placeholder="Pilih / ketik"' + at('kodeAlat') + ' value="' + escapeHtml(r.kodeAlat) + '" /></td>' +
-            '<td><input class="rev-input" style="width:122px" type="text"' + at('noWo') + ' value="' + escapeHtml(r.noWo) + '" /></td>' +
+            '<td><input class="rev-input' + (rs.indexOf('NO WO salah') !== -1 ? ' bad' : '') + '" style="width:122px" type="text" placeholder="WO-2026-…"' + at('noWo') + ' value="' + escapeHtml(r.noWo) + '" title="Format: WO-2026-0123456" /></td>' +
             '<td style="white-space:normal;min-width:170px">' + escapeHtml(r.material || '-') + '</td>' +
             '<td><select class="rev-input"' + at('jasaMat') + '><option value="JASA"' + (r.jasaMat === 'JASA' ? ' selected' : '') + '>Jasa</option><option value="MATERIAL"' + (r.jasaMat === 'MATERIAL' ? ' selected' : '') + '>Material</option></select></td>' +
             '<td><select class="rev-input" style="width:84px"' + at('workTipe') + '>' + wts.map(function (w) { return '<option title="' + escapeHtml(w[1]) + '" value="' + escapeHtml(w[0]) + '"' + (r.workTipe === w[0] ? ' selected' : '') + '>' + escapeHtml(w[0]) + '</option>'; }).join('') + '</select></td>' +
             '<td>' + pill([r.statusMaint === 'RUTIN' ? 'Rutin' : r.statusMaint === 'TIDAK RUTIN' ? 'Non Rutin' : '–', r.statusMaint === 'RUTIN' ? 'good' : r.statusMaint === 'TIDAK RUTIN' ? 'warn' : '']) + '</td>' +
             '<td class="num"><input class="rev-input num rp" style="width:100px" type="text" inputmode="numeric"' + at('biaya') + ' value="' + fmtRp(r.biaya) + '" /></td>' +
-            '<td>' + (rs.length ? rs.map(function (x) { return pill([x.replace(' kosong', '').replace('WORK TIPE', 'Work Tipe').replace('NO WO', 'No WO'), 'warn']); }).join(' ') : pill(['Lengkap', 'good'])) + '</td></tr>';
+            '<td>' + (rs.length ? rs.map(function (x) { return pill([reasonLabel(x), x === 'NO WO salah' ? 'bad' : 'warn']); }).join(' ') : pill(['Lengkap', 'good'])) + '</td></tr>';
         }).join('');
       }
 
@@ -3136,7 +3147,9 @@ window.IPC_CLOUD = {
         }
         row.statusMaint = getStatusMaintenance(row.workTipe);
         refreshAll();
-        showToast('Baris ' + id + ' diperbarui.', 'success');
+        var left = getReviewReasons(row);
+        if (left.length) showToast('Baris ' + id + ' tersimpan, tetapi masih perlu: ' + left.map(reasonLabel).join(', ') + '.', 'warning');
+        else showToast('Baris ' + id + ' sudah lengkap.', 'success');
       });
 
       // Titik ribuan otomatis saat mengetik; posisi kursor dijaga terhadap jumlah angka di kanannya
