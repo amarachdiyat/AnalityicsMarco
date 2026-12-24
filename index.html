@@ -326,7 +326,6 @@ window.IPC_CLOUD = {
       <button type="button" class="nav-btn" data-tab="ringkasan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Ringkasan</button>
       <button type="button" class="nav-btn" data-tab="analisa"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Realisasi vs RKAP</button>
       <button type="button" class="nav-btn" data-tab="rekap"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"/></svg>Rekap Terminal</button>
-      <button type="button" class="nav-btn" data-tab="cabang"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Laporan Cabang</button>
       <div class="nav-h">Data</div>
       <button type="button" class="nav-btn" data-tab="upload"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.500 8.500M12 4l4.500 4.500M4 16v4h16v-4"/></svg>Unggah &amp; Proses</button>
       <button type="button" class="nav-btn" data-tab="review"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Perlu Review<span id="sidebarReviewBadge" class="cnt">0</span></button>
@@ -442,32 +441,23 @@ window.IPC_CLOUD = {
         <div class="scroll" style="margin-top:12px"><table id="rekapTableB" class="tb dense"></table></div>
         <div id="rekapBNote" class="foot"></div>
       </div>
-    </section>
-
-    <!-- ===== LAPORAN CABANG ===== -->
-    <section id="tab-cabang" class="tab-panel hidden">
-      <div id="cabangChips" class="chips no-print" style="margin-bottom:14px" role="group" aria-label="Pilih cabang"></div>
-      <div id="cbKpis" class="kpis four"></div>
-      <div class="grid">
-        <div class="card c12 flush long"><div class="card-h"><h2 id="cabangTitle"></h2><p class="unit-note"></p></div>
-          <div class="scroll" style="margin-top:12px"><table id="cabangMatrixTable" class="tb"></table></div></div>
-        <div class="card c12 flush long">
-          <div class="card-h"><div><h2>Rincian Spare Part per unit alat</h2><p id="unitSub"></p></div><p class="unit-note"></p></div>
-          <div class="unit-tools no-print">
-            <label class="field-in">Area <select id="unitArea"></select></label>
-            <label class="field-in">Kelompok <select id="unitGroup"><option value="ALL">Semua</option><option>Alat Utama</option><option>Alat Angkat</option><option>Alat Bantu</option></select></label>
-            <div class="seg" id="unitSegMode" role="group" aria-label="Kolom rincian unit"><button type="button" data-mode="tw" class="on">Triwulan</button><button type="button" data-mode="full">Bulanan</button></div>
-            <input id="unitSearch" type="search" class="inp" placeholder="Cari kode unit" aria-label="Cari kode unit" />
-          </div>
-          <div class="scroll"><table id="unitTable" class="tb dense unit"></table></div>
-          <div id="unitMore" class="foot no-print"></div>
+      <div class="card flush long" style="margin-top:14px">
+        <div class="card-h"><h2>C. Spare Part per kelompok alat per terminal</h2><p class="unit-note"></p></div>
+        <div class="scroll" style="margin-top:12px"><table id="rekapTableC" class="tb dense"></table></div>
+        <div class="foot">Kelompok alat mengikuti kata kunci di Pengaturan. Porsi = bagian dari Spare Part terminal itu.</div>
+      </div>
+      <div id="unitCard">
+        <div class="card flush long" style="margin-top:14px">
+        <div class="card-h"><div><h2>D. Rincian Spare Part per unit alat</h2><p id="unitSub"></p></div><p class="unit-note"></p></div>
+        <div class="unit-tools no-print">
+          <label class="field-in">Area <select id="unitArea"></select></label>
+          <label class="field-in">Kelompok <select id="unitGroup"><option value="ALL">Semua</option><option>Alat Utama</option><option>Alat Angkat</option><option>Alat Bantu</option></select></label>
+          <div class="seg" id="unitSegMode" role="group" aria-label="Kolom rincian unit"><button type="button" data-mode="tw" class="on">Triwulan</button><button type="button" data-mode="full">Bulanan</button></div>
+          <input id="unitSearch" type="search" class="inp" placeholder="Cari kode unit" aria-label="Cari kode unit" />
         </div>
-        <div class="card c8 fill"><div class="card-h"><h2>Biaya bulanan</h2>
-          <div class="legend"><span><i class="dot" style="background:var(--part)"></i>Spare Part</span><span><i class="dot" style="background:var(--jasa)"></i>Jasa (Lumsum)</span></div></div>
-          <div class="chart"><canvas id="chCabang" role="img" aria-label="Grafik biaya bulanan cabang"></canvas></div></div>
-        <div class="card c4"><div class="card-h"><h2>Sifat pemeliharaan Spare Part</h2></div><div id="cbStatus"></div></div>
-        <div class="card c12 flush"><div class="card-h"><h2>Perbandingan antar cabang</h2><p class="sd-note"></p></div>
-          <div class="scroll" style="margin-top:12px"><table id="cabangSummary" class="tb click"></table></div></div>
+        <div class="scroll"><table id="unitTable" class="tb dense unit"></table></div>
+        <div id="unitMore" class="foot no-print"></div>
+      </div>
       </div>
     </section>
 
@@ -1279,7 +1269,6 @@ window.IPC_CLOUD = {
         ringkasan: ['Ringkasan Biaya Pemeliharaan', 'report'],
         analisa: ['Realisasi vs RKAP', 'report'],
         rekap: ['Rekap Biaya per Terminal', 'report'],
-        cabang: ['Laporan Biaya per Cabang', 'report'],
         upload: ['Unggah & Proses Data', 'Muat file SIGAP, lalu periksa kualitas datanya sebelum membaca laporan.'],
         review: ['Perlu Review', 'Lengkapi langsung di tabel. Setiap perubahan memperbarui semua laporan.'],
         settings: ['Pengaturan', 'Nilai Jasa (Lumsum), target RKAP, dan kata kunci klasifikasi.'],
@@ -1658,7 +1647,11 @@ window.IPC_CLOUD = {
           var d = R.mx.data[t], x = addArr(d.rutin, d.nonRutin), dn = pSum(x, R.sd);
           return rekapGroup(t, [['Rutin', d.rutin, '', dn], ['Non Rutin', d.nonRutin, '', dn], ['Total', x, 'tot', dn]], cols, R.sd);
         }).join('') + rekapGroup('Semua Terminal', [['Rutin', R.rutin, 'all', gd], ['Non Rutin', R.non, 'all', gd], ['Total', all, 'grand', gd]], cols, R.sd) + '</tbody>';
-        fixSticky('rekapTableA'); fixSticky('rekapTableB');
+        var kel = function (d, t) { var x = addArr(addArr(d.utama, d.angkat), d.bantu), dn = pSum(x, R.sd); return rekapGroup(t, [['Alat Utama', d.utama, t === 'Semua Terminal' ? 'all' : '', dn], ['Alat Angkat', d.angkat, t === 'Semua Terminal' ? 'all' : '', dn], ['Alat Bantu', d.bantu, t === 'Semua Terminal' ? 'all' : '', dn], ['Total', x, t === 'Semua Terminal' ? 'grand' : 'tot', dn]], cols, R.sd); };
+        byId('rekapTableC').innerHTML = rekapHead(cols, 'Porsi') + '<tbody>' + R.terminals.map(function (t) { return kel(buildReport(t), t); }).join('') + kel(R, 'Semua Terminal') + '</tbody>';
+        fixSticky('rekapTableA'); fixSticky('rekapTableB'); fixSticky('rekapTableC');
+        if (state.cabang !== 'ALL' && R.terminals.indexOf(state.cabang) === -1) state.cabang = 'ALL';
+        renderUnits(state.cabang === 'ALL' ? R : buildReport(state.cabang));
         byId('rekapBNote').textContent = 'Rutin = Work Tipe PM, selain itu Non Rutin. ' + (Math.round(R.s.belum) > 0 ? 'Tidak termasuk Spare Part tanpa Work Tipe sebesar Rp ' + fmtRp(R.s.belum) + ' ' + pLabL(R.sd) + ', sehingga total tabel B lebih kecil dari Spare Part di tabel A.' : 'Semua Spare Part sudah memiliki Work Tipe, total tabel B sama dengan Spare Part di tabel A.');
       }
 
@@ -1691,42 +1684,6 @@ window.IPC_CLOUD = {
           }).join('') + '</tbody><tfoot><tr class="all"><td class="st1"></td><td class="st2">Total ' + list.length.toLocaleString('id-ID') + ' baris</td>' + (all ? '<td></td>' : '') + '<td></td>' + cells(tot) + '<td class="share">' + pctCell(pSum(tot, R.sd), gt) + '</td></tr></tfoot>';
         fixSticky('unitTable');
         byId('unitMore').innerHTML = !q && list.length > UNIT_TOP ? '<button type="button" class="btn sm" id="btnUnitAll">' + (state.unitAll ? 'Tampilkan ' + UNIT_TOP + ' teratas' : 'Tampilkan semua ' + list.length.toLocaleString('id-ID') + ' unit') + '</button>' : '';
-      }
-
-      // ---------- Laporan Cabang ----------
-      function renderCabang() {
-        var terms = getTerminals();
-        if (state.cabang !== 'ALL' && terms.indexOf(state.cabang) === -1) state.cabang = 'ALL';
-        var ch = state.cabang, R = buildReport(ch), A = ch === 'ALL' ? R : buildReport('ALL'), nm = ch === 'ALL' ? 'Semua Terminal' : ch;
-        byId('cabangChips').innerHTML = ['ALL'].concat(terms).map(function (t) { return '<button type="button" class="chip' + (t === ch ? ' on' : '') + '" aria-pressed="' + (t === ch) + '" data-cabang="' + escapeHtml(t) + '">' + (t === 'ALL' ? 'Semua Terminal' : escapeHtml(t)) + '</button>'; }).join('');
-        byId('cabangTitle').textContent = 'Laporan biaya pemeliharaan: ' + nm;
-        byId('cbKpis').innerHTML =
-          kpi('Total biaya', '', bigVal(R.s.tot), ch === 'ALL' ? terms.length + ' terminal' : pctCell(R.s.tot, A.s.tot) + ' dari seluruh terminal') +
-          kpi('Jasa (Lumsum)', COLOR.jasa, bigVal(R.s.jasa), pctCell(R.s.jasa, R.s.tot) + ' dari total') +
-          kpi('Spare Part', COLOR.part, bigVal(R.s.mat), spSub(R), spBar(R)) +
-          kpi('Rasio Rutin (PM)', COLOR.rutin, '<div class="v">' + pctCell(R.s.rutin, R.s.rutin + R.s.non) + '</div>', 'Non Rutin ' + fmtShort(R.s.non));
-
-        var td = function (a, f) { return ALL_M.map(function (m) { return '<td class="num' + (m > R.sd ? ' off' : '') + '">' + f(a, m) + '</td>'; }).join(''); };
-        var row = function (l, a, cls) { return '<tr class="' + (cls || '') + '"><td class="st1 solo" style="padding-left:18px">' + l + '</td>' + td(a, function (x, m) { return fmtT(x[m]); }) + '<td class="num sd">' + fmtT(pSum(a, R.sd)) + '</td><td class="num">' + fmtT(sumRange(a, 1, 12)) + '</td></tr>'; };
-        var grp = function (l) { return '<tr class="grp"><td class="st1 solo" style="padding-left:18px">' + l + '</td><td colspan="14"></td></tr>'; };
-        byId('cabangMatrixTable').innerHTML = '<thead><tr><th class="st1 solo" style="padding-left:18px">Uraian</th>' + ALL_M.map(function (m) { return '<th class="num">' + MONTHS[m].slice(0, 3) + '</th>'; }).join('') + '<th class="num sd">' + pLab(R.sd).slice(0, 3) + '</th><th class="num">Setahun</th></tr></thead><tbody>' +
-          grp('Biaya tagihan') + row('Jasa', R.jasa) + row('Spare Part', R.mat) + row('Total Biaya', R.tot, 'tot') +
-          grp('Sifat pemeliharaan Spare Part') + row('Rutin', R.rutin) + row('Non Rutin', R.non) + row('Belum ada Work Tipe', R.belum) +
-          '<tr><td class="st1 solo" style="padding-left:18px">% Non Rutin</td>' + td(R.non, function (a, m) { return pctCell(a[m], a[m] + R.rutin[m]).replace(/^-$/, '–'); }) + '<td class="num sd">' + pctCell(R.s.non, R.s.non + R.s.rutin) + '</td><td class="num">' + pctCell(sumRange(R.non, 1, 12), sumRange(R.non, 1, 12) + sumRange(R.rutin, 1, 12)) + '</td></tr>' +
-          grp('Spare Part per kelompok alat') + row('Alat Utama', R.utama) + row('Alat Angkat', R.angkat) + row('Alat Bantu', R.bantu) + row('Total per Unit', addArr(addArr(R.utama, R.angkat), R.bantu), 'tot') + '</tbody>';
-        renderUnits(R);
-        monthlyChart('cab', 'chCabang', R, false);
-        renderStatus('cbDonut', 'cbStatus', R);
-
-        var cnt = {}; state.dataset.forEach(function (r) { if (inP(monthNameToNum(r.periode), R.sd)) cnt[r.area] = (cnt[r.area] || 0) + 1; });
-        var tc = 0, sumRow = function (n, t, j, m, r, nr, c, cls, attr) {
-          return '<tr class="' + cls + '"' + attr + '><td style="padding-left:18px">' + n + '</td><td>' + t + '</td><td class="num"><b>' + fmtT(j + m) + '</b></td><td class="num">' + pctCell(j + m, A.s.tot) + '</td><td class="num">' + fmtT(j) + '</td><td class="num">' + fmtT(m) + '</td><td class="num">' + fmtT(r) + '</td><td class="num">' + fmtT(nr) + '</td><td class="num">' + fmtT(m - r - nr) + '</td><td class="num">' + pctCell(r, r + nr) + '</td><td class="num">' + c.toLocaleString('id-ID') + '</td></tr>';
-        };
-        byId('cabangSummary').innerHTML = '<thead><tr><th style="padding-left:18px">No</th><th>Terminal</th><th class="num">Total Biaya</th><th class="num">Porsi</th><th class="num">Jasa</th><th class="num">Spare Part</th><th class="num">Rutin</th><th class="num">Non Rutin</th><th class="num">Belum ada Work Tipe</th><th class="num">Rasio Rutin</th><th class="num">Jumlah Baris</th></tr></thead><tbody>' +
-          terms.map(function (t, i) {
-            var d = A.mx.data[t], s = function (a) { return pSum(a, R.sd); }, c = cnt[t] || 0; tc += c;
-            return sumRow(i + 1, '<b>' + escapeHtml(t) + '</b>', s(d.jasa), s(d.mat), s(d.rutin), s(d.nonRutin), c, ch === t ? 'sel' : '', ' tabindex="0" data-cabang="' + escapeHtml(t) + '"');
-          }).join('') + '</tbody><tfoot>' + sumRow('', 'Semua Terminal', A.s.jasa, A.s.mat, A.s.rutin, A.s.non, tc, 'all', '') + '</tfoot>';
       }
 
       // ---------- Daftar file tersimpan ----------
@@ -1834,7 +1791,7 @@ window.IPC_CLOUD = {
       function renderGroupSettings() { byId('grpUtama').value = state.groups.utama.join(', '); byId('grpAngkat').value = state.groups.angkat.join(', '); }
 
       // ---------- Kerangka halaman ----------
-      var RENDER = { ringkasan: renderRingkasan, analisa: function () { renderAnalisa(); renderJustBox(); }, rekap: renderRekap, cabang: renderCabang, upload: function () {}, review: renderReviewTable, settings: function () {}, pm: renderPm };
+      var RENDER = { ringkasan: renderRingkasan, analisa: function () { renderAnalisa(); renderJustBox(); }, rekap: renderRekap, upload: function () {}, review: renderReviewTable, settings: function () {}, pm: renderPm };
       function renderFrame() {
         var pg = PAGES[state.tab], isRep = pg[1] === 'report', sd = computeMatrix();
         byId('pageTitle').textContent = pg[0];
@@ -3044,7 +3001,7 @@ window.IPC_CLOUD = {
       }
       function openSidebar() { byId('sidebar').classList.add('open'); byId('sidebarOverlay').classList.remove('hidden'); }
       function closeSidebar() { byId('sidebar').classList.remove('open'); byId('sidebarOverlay').classList.add('hidden'); }
-      function openCabang(t) { state.cabang = t; if (state.tab === 'cabang') renderActive(); else switchTab('cabang'); }
+      function openCabang(t) { state.cabang = t; if (state.tab === 'rekap') renderUnits(); else switchTab('rekap'); var c = byId('unitCard'); if (c) setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
 
       function bindDropzone(elId, key, label) {
         var zone = byId(elId);
@@ -3104,7 +3061,7 @@ window.IPC_CLOUD = {
         var go = e.target.closest('[data-goto]'), cb = e.target.closest('[data-cabang]');
         if (go) switchTab(go.dataset.goto); else if (cb) openCabang(cb.dataset.cabang);
       });
-      on('unitArea', 'change', function () { openCabang(this.value); });
+      on('unitArea', 'change', function () { state.cabang = this.value; renderUnits(); });
       on('unitGroup', 'change', function () { state.unitGroup = this.value; renderUnits(); });
       on('unitSearch', 'input', function () { renderUnits(); });
       on('unitSegMode', 'click', function (e) { var b = e.target.closest('button'); if (!b) return; state.unitMode = b.dataset.mode; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderUnits(); });
@@ -3122,7 +3079,6 @@ window.IPC_CLOUD = {
       on('rkArea', 'change', function () { state.rkArea = this.value; state.rkHeatAll = false; renderActive(); });
       on('rkTerminal', 'click', function (e) { var b = e.target.closest('[data-rkarea]'); if (b) { state.rkArea = b.dataset.rkarea; state.rkHeatAll = false; renderActive(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
       on('rkHeatMore', 'click', function (e) { if (e.target.closest('#rkHeatToggle')) { state.rkHeatAll = !state.rkHeatAll; renderRingkasan(); } });
-      on('cabangSummary', 'keydown', function (e) { var r = e.target.closest('[data-cabang]'); if (r && e.key === 'Enter') openCabang(r.dataset.cabang); });
       document.querySelectorAll('.nav-btn').forEach(function (b) { on(b, 'click', function () { switchTab(b.dataset.tab); }); });
       on('btnOpenSidebar', 'click', openSidebar); on('sidebarOverlay', 'click', closeSidebar);
       on(document, 'keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
