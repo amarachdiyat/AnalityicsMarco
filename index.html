@@ -415,7 +415,7 @@ window.IPC_CLOUD = {
         </div>
         <div class="card c12 flush long">
           <div class="card-h" style="align-items:center"><div><h2>Daftar justifikasi</h2><p>Pekerjaan yang sudah disetujui, diurutkan dari nilai terbesar</p></div>
-            <div class="acts no-print"><button type="button" id="btnJsClear" class="btn">Kosongkan daftar</button><button type="button" id="btnJsImport" class="btn">Impor Excel</button><button type="button" id="btnJsAdd" class="btn pri">Tambah pekerjaan</button><input type="file" id="jsFile" accept=".xlsx,.xls" class="hidden" /></div></div>
+            <div class="acts no-print"><button type="button" id="btnJsClear" class="btn">Kosongkan daftar</button><button type="button" id="btnJsImport" class="btn">Impor Excel</button><button type="button" id="btnJsExport" class="btn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Unduh Excel</button><button type="button" id="btnJsAdd" class="btn pri">Tambah pekerjaan</button><input type="file" id="jsFile" accept=".xlsx,.xls" class="hidden" /></div></div>
           <div class="bar-row no-print" style="padding:12px 18px 0;margin-bottom:12px"><div id="jsChips" class="chips" role="group" aria-label="Filter kategori"></div><div class="acts"><label class="field-in">Area <select id="jsArea"></select></label><input id="jsSearch" type="search" class="inp" style="width:170px" placeholder="Cari pekerjaan / unit" aria-label="Cari pekerjaan" /></div></div>
           <div class="scroll"><table id="jsList" class="tb dense jlist"></table></div>
           <div id="jsFoot" class="foot" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"></div>
@@ -2360,6 +2360,19 @@ window.IPC_CLOUD = {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
       });
       on('btnJsClear', 'click', function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Klik lagi untuk mengosongkan'; setTimeout(function () { b.dataset.sure = ''; b.textContent = 'Kosongkan daftar'; }, 4000); return; } b.dataset.sure = ''; b.textContent = 'Kosongkan daftar'; state.just.rows = []; saveJust(); renderJust(); showToast('Daftar dikosongkan.', 'info'); });
+
+      // Unduh hanya daftar justifikasi (sheet JUSTIFIKASI + DATA_NONRUTIN), sesuai periode yang dipilih
+      on('btnJsExport', 'click', function () {
+        if (!state.just.rows.length) { showToast('Daftar justifikasi masih kosong.', 'warning'); return; }
+        try {
+          var R = buildReport('ALL'), wb = XLSX.utils.book_new(), panes = [];
+          addJustSheets(wb, panes, R, 'Periode ' + periodText(R.sd));
+          var a = document.createElement('a'), u = URL.createObjectURL(new Blob([finishXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true }), panes)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+          a.href = u; a.download = 'IPC_TPK_Justifikasi_' + dataYear() + '_' + (state.pmode === 'm' ? '' : 'sd_') + MONTHS[R.sd] + '.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          showToast('Excel justifikasi berhasil diunduh (' + state.just.rows.length + ' pekerjaan).', 'success');
+        } catch (err) { showToast('Gagal mengunduh Excel justifikasi: ' + err.message, 'error'); }
+      });
 
       // Sheet Excel: JUSTIFIKASI (ringkasan berumus) dan DATA_NONRUTIN (daftar, bisa diimpor kembali)
       function addJustSheets(wb, panes, R, per) {
