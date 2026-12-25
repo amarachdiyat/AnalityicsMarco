@@ -2378,7 +2378,7 @@ window.IPC_CLOUD = {
       function addJustSheets(wb, panes, R, per) {
         if (!state.just.rows.length) return;
         var J = justCalc(R), list = state.just.rows.slice().sort(function (a, b) { return b.v - a.v; }), last = 4 + list.length;
-        var S = new XSheet([30, 70, 12, 20, 14, 14]), rg = function (c) { return 'DATA_NONRUTIN!$' + c + '$5:$' + c + '$' + last; };
+        var S = new XSheet([30, 70, 12, 20, 18, 16]), rg = function (c) { return 'DATA_NONRUTIN!$' + c + '$5:$' + c + '$' + last; };
         S.row(['Justifikasi Pelampauan RKAP ' + dataYear()], 'title'); S.row([per + '  |  dalam Rupiah'], 'sub'); S.gap();
         S.row(['Kategori', 'Alasan', 'Pekerjaan', 'Nilai', 'Porsi realisasi', 'Di luar RKAP'], 'head');
         var a = S.r + 1, z = S.r + JCATS.length, t = z + 1, real = z + 5;
@@ -2395,6 +2395,22 @@ window.IPC_CLOUD = {
         S.row(['Serapan tanpa pekerjaan di luar RKAP', '', '', { p: pctN(J.net, R.rkap) / 100, f: 'IF(D' + (real - 1) + '=0,0,D' + (real + 2) + '/D' + (real - 1) + ')' }]); S.gap();
         S.row(['Narasi'], 'sec');
         jNarrative(R, J).forEach(function (p) { S.row([p], 'sub'); var n = S.r; S.ws['!merges'].push({ s: { r: n - 1, c: 0 }, e: { r: n - 1, c: 5 } }); S.ws['A' + n].s.alignment = { wrapText: true, vertical: 'top' }; S.ws['!rows'][n - 1] = { hpt: 14 * Math.max(1, Math.ceil(p.length / 165)) + 3 }; });
+        // Rincian bukti per kategori: setiap pekerjaan dengan cabang, unit, bulan, nilai, dan No WO / keterangan
+        S.gap(); S.row(['Rincian pekerjaan per kategori (bukti)'], 'sec');
+        S.row(['Sumber: daftar justifikasi yang masuk periode, diurutkan dari nilai terbesar. Subtotal setiap kategori sama dengan tabel di atas.'], 'sub');
+        JCATS.forEach(function (c) {
+          var rows = list.filter(function (r) { return r.k === c.k && !(r.b > R.sd || (r.b && r.b < PF(R.sd))); });
+          if (!rows.length) return;
+          S.gap();
+          S.row([c.k + '  (' + rows.length + ' pekerjaan' + (jSet(c.k).out ? '' : ', tidak dihitung di luar RKAP') + ')'], 'sec');
+          S.row(['Cabang / Unit', 'Uraian pekerjaan / part', 'Bulan', 'Nilai (Rp)', 'No WO / Keterangan', ''], 'head');
+          var h = S.r; S.ws['!merges'].push({ s: { r: h - 1, c: 4 }, e: { r: h - 1, c: 5 } });
+          rows.forEach(function (r) {
+            S.row([(r.a || '-') + (r.u ? ' · ' + r.u : ''), r.d, r.b ? MONTHS[r.b] : '', r.v, r.n || '', '']);
+            var n = S.r; S.ws['!merges'].push({ s: { r: n - 1, c: 4 }, e: { r: n - 1, c: 5 } });
+          });
+          S.row(['Subtotal ' + c.k, '', '', { v: rows.reduce(function (q, r) { return q + r.v; }, 0), f: 'SUM(D' + (h + 1) + ':D' + S.r + ')' }, '', ''], 'tot');
+        });
         XLSX.utils.book_append_sheet(wb, S.done(), 'JUSTIFIKASI'); panes.push(null);
 
         var D = new XSheet([7, 12, 18, 16, 60, 18, 15, 40, 16, 28]);
